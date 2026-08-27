@@ -1,0 +1,116 @@
+/* Parley design tokens — the single source of truth. See docs/DESIGN.md.
+ *
+ * Every value here is a decision, not a preference. Warm neutrals rather than
+ * blue-grey, one cold accent, and red reserved for the recording state alone.
+ * System font stacks because this app has to work with the Wi-Fi off — a
+ * Google Fonts <link> is both a broken offline state and a phone-home. */
+:root {
+  /* Ink — warm greyscale, never blue-grey */
+  --ink-900: #14120F;
+  --ink-700: #3A362F;
+  --ink-600: #524D45;
+  --ink-500: #6B655A;
+  --ink-300: #A8A196;
+  --ink-100: #E3DFD6;
+  --paper: #FAF8F4;
+  --paper-2: #F1EDE5;
+
+  --night-900: #0F0E0C;
+  --night-800: #17150F;
+  --night-700: #201D17;
+  --night-500: #38342B;
+
+  /* One accent. Red is reserved for live recording and destructive text. */
+  --accent: #2B5FD9;
+  --accent-on-dark: #7FA0F0;
+  --record: #C8352B;
+  --warn: #9A6B00;
+  --ok: #2F7D32;
+  /* The three hues above are tuned for fills — a dot, a bar, a 3px rule —
+   * which only owe 3:1. As *text* none of them clears 4.5:1 on either ground.
+   * These are their text-safe twins, one pair per theme, surfaced as
+   * --record-text / --warn-text / --ok-text below. Colour a word with the
+   * raw hue and it fails contrast; that is the whole reason these exist. */
+  --record-ink: #AE2C22;
+  --warn-ink: #7D5600;
+  --ok-ink: #256428;
+  --record-on-dark: #E8776B;
+  --warn-on-dark: #D99B2E;
+  --ok-on-dark: #5FB865;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --font-reading: ui-serif, "New York", Charter, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  /* 1.25 scale, nothing between the steps */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.9375rem;
+
+  --lh-display: 1.2;
+  --lh-ui: 1.4;
+  --lh-reading: 1.55;
+  --measure: 68ch;
+
+  /* 8px grid, no exceptions */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --s-12: 3rem;
+  --s-16: 4rem;
+  --s-24: 6rem;
+
+  --radius-control: 4px;
+  --radius-surface: 8px;
+  --rail-width: 240px;
+  --content-max: 1120px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+}
+
+/* Light is the default ground. Both themes are declared explicitly so a
+ * missing data-theme never inherits the host's colours. */
+:root,
+[data-theme="light"] {
+  --bg: var(--paper);
+  --bg-raised: var(--paper-2);
+  --bg-sunken: #EDE8DE;
+  --text: var(--ink-900);
+  /* Three readable levels, not two readable ones and a ghost. --ink-300 used
+   * to be the tertiary text colour and measures 2.41:1 on paper — under even
+   * the 3:1 non-text floor. It survives as a hairline, never as a word. */
+  --text-secondary: var(--ink-600);
+  --text-tertiary: var(--ink-500);
+  --hairline: var(--ink-100);
+  --link: var(--accent);
+  --focus: var(--accent);
+  --record-text: var(--record-ink);
+  --warn-text: var(--warn-ink);
+  --ok-text: var(--ok-ink);
+  --shadow-float: 0 8px 24px -8px rgb(20 18 15 / 0.18);
+}
+
+[data-theme="dark"] {
+  --bg: var(--night-900);
+  --bg-raised: var(--night-800);
+  --bg-sunken: #0A0908;
+  --text: #F2EFE8;
+  --text-secondary: #A8A196;
+  --text-tertiary: #8F887B;
+  --hairline: var(--night-500);
+  --link: var(--accent-on-dark);
+  --focus: var(--accent-on-dark);
+  --record-text: var(--record-on-dark);
+  --warn-text: var(--warn-on-dark);
+  --ok-text: var(--ok-on-dark);
+  --shadow-float: 0 8px 24px -8px rgb(0 0 0 / 0.55);
+}

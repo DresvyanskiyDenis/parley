@@ -1,0 +1,660 @@
+/* Record view — the app's front door. Recording state has to read at a
+ * glance from across a desk: a large monospace timer, the VU meter as a
+ * quiet field rather than a toy, and the one continuous animation the
+ * design system permits (the recording pulse). See docs/DESIGN.md. */
+
+.record-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+}
+
+/* A small utility kicker, not a marketing H1 — the timer is the real
+ * headline of this page. */
+.record-kicker {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* --- The stage: state, timer, controls --- */
+
+.record-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-6);
+  padding-bottom: var(--s-8);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.record-stage__status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.record-stage__label {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.record-stage__timer {
+  /* Its own font-family rather than the .mono utility: that utility also sets
+   * font-size: 0.9em, and global.css loads last, so it silently shrank the
+   * one number this screen exists to show. */
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.record-stage__timer--idle {
+  color: var(--text-secondary);
+}
+
+.record-stage__error-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* Recording indicator dot. --record is reserved for the live-recording
+ * state only (docs/DESIGN.md palette) — paused gets a neutral fill, idle
+ * stays hollow. */
+.rec-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-secondary);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.rec-indicator--recording {
+  background: var(--record);
+  border-color: var(--record);
+}
+
+.rec-indicator--paused {
+  background: var(--text-secondary);
+  border-color: var(--text-secondary);
+}
+
+.rec-indicator--idle {
+  background: transparent;
+  border-color: var(--text-secondary);
+}
+
+/* The one continuous animation the design system permits: a recording
+ * light that doesn't breathe reads as stuck, not idle. */
+@media (prefers-reduced-motion: no-preference) {
+  .rec-indicator--recording {
+    animation: rec-pulse 1.8s var(--ease) infinite;
+  }
+
+  @keyframes rec-pulse {
+    0%, 100% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--record) 45%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--record) 0%, transparent);
+    }
+  }
+}
+
+/* --- Controls --- */
+
+.record-controls {
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.record-btn {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: var(--s-3) var(--s-6);
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.record-btn--primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.record-btn--primary:hover {
+  opacity: 0.92;
+}
+
+.record-btn--primary:active {
+  opacity: 0.8;
+}
+
+.record-btn--secondary {
+  background: transparent;
+  border-color: var(--hairline);
+  color: var(--text);
+}
+
+.record-btn--secondary:hover {
+  border-color: var(--text-secondary);
+}
+
+/* In-session placeholder — main window shows this while the overlay owns
+   the controls during recording/paused (§5.7 unified recording window). */
+.record-overlay-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  width: 100%;
+  padding: var(--s-4);
+  background: var(--bg-raised);
+  border: 1px dashed var(--hairline);
+  border-radius: var(--radius-control);
+}
+
+.record-overlay-hint__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: var(--lh-ui);
+  flex: 1;
+}
+
+/* --- VU meters: a quiet horizontal field --- */
+
+.record-vu-meters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.vu-meter {
+  display: grid;
+  grid-template-columns: 7rem 1fr 4.5rem;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.vu-label {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.vu-bar-container {
+  height: 6px;
+  background: var(--bg-sunken);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.vu-bar {
+  height: 100%;
+  background: var(--text-secondary);
+  border-radius: 2px;
+  transition: width 0.05s linear, background-color var(--dur-fast) var(--ease);
+}
+
+.vu-bar--clip {
+  background: var(--warn);
+}
+
+.vu-dbfs {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+/* --- Anonymise banner --- */
+
+.anonymise-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-left: 2px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+}
+
+.anonymise-banner__icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--warn-text);
+}
+
+.anonymise-banner__content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.anonymise-banner__link {
+  white-space: nowrap;
+}
+
+/* --- Glossary input --- */
+
+.glossary-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.glossary-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  min-height: 2rem;
+}
+
+.glossary-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  padding: var(--s-1) var(--s-2);
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.glossary-tag__remove {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glossary-tag__remove:hover {
+  color: var(--text);
+}
+
+.glossary-input__field {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--text-sm);
+  color: var(--text);
+  width: 100%;
+}
+
+.glossary-input__field::placeholder {
+  color: var(--text-tertiary);
+}
+
+.glossary-input__field:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* --- Toggle switch --- */
+
+.record-toggle {
+  margin-bottom: var(--s-3);
+}
+
+.record-toggle__wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.record-toggle__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.record-toggle__slider {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  background: var(--text-tertiary);
+  border-radius: 10px;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.record-toggle__slider::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--bg);
+  border-radius: 50%;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.record-toggle__input:checked + .record-toggle__slider {
+  background: var(--accent);
+}
+
+.record-toggle__input:checked + .record-toggle__slider::after {
+  transform: translateX(16px);
+}
+
+.record-toggle__input:focus-visible + .record-toggle__slider {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.record-toggle__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.record-toggle__hint {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin: var(--s-2) 0 0 0;
+  padding-left: 3rem;
+  line-height: var(--lh-ui);
+}
+
+/* --- Keyboard shortcuts footer --- */
+
+.record-shortcuts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--hairline);
+}
+
+/* --- Sections (Microphone / Audio levels / Glossary / Privacy) ---
+ * Hierarchy from space and a hairline divider, never a bordered card
+ * (docs/DESIGN.md: "no visible panel borders"). */
+
+.record-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.record-section {
+  padding: var(--s-6) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.record-section:last-child {
+  border-bottom: none;
+}
+
+.record-section__title {
+  font-size: var(--text-md);
+  margin: 0 0 var(--s-1) 0;
+}
+
+.record-section__description {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0 0 var(--s-4) 0;
+  max-width: 60ch;
+}
+
+.live-transcript__text {
+  max-height: 8rem;
+  overflow-y: auto;
+  padding-top: var(--s-2);
+}
+
+.live-transcript__hint {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  padding-top: var(--s-1);
+}
+
+.live-transcript__error {
+  font-size: var(--text-sm);
+  color: var(--warn-text);
+  padding-top: var(--s-1);
+}
+
+/* --- Input device picker --- */
+
+.record-input-picker__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.record-input-picker__row .enum-select {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.record-input-picker__badge {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.record-input-picker__refresh {
+  font-size: var(--text-sm);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.record-input-picker__refresh:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.record-input-picker__error {
+  margin: var(--s-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--warn-text);
+}
+
+/* --- Pipeline status / error --- */
+
+.pipeline-status__message {
+  margin: 0 0 var(--s-2) 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.pipeline-progress {
+  height: 4px;
+  background: var(--bg-sunken);
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 20rem;
+}
+
+.pipeline-progress__bar {
+  height: 100%;
+  background: var(--text-secondary);
+  border-radius: 2px;
+  transition: width var(--dur-base) var(--ease);
+}
+
+.pipeline-status__percent {
+  margin: var(--s-1) 0 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.pipeline-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--warn-text);
+}
+
+.pipeline-error--muted {
+  opacity: 0.85;
+}
+
+/* --warn as running text measures ~4.1-4.4:1 against both grounds at its
+ * source hex — under the 4.5:1 floor DESIGN.md sets, despite the "text-safe"
+ * label (that reading holds for badges/borders, not small body copy). Darkened
+ * toward --ink-900 for light and lightened toward white for dark restores
+ * >5:1 in both. Derived from --warn, not a new hex; scoped here rather than
+ * tokens.css, which this file doesn't own. */
+/* --- Warmup panel — per-model, byte-level progress. Replaces the old
+ * "Loading: parakeet, whisper" pill with no numbers, the specific bug that
+ * prompted this redesign (docs/DESIGN.md structural rule 4). --- */
+
+.warmup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--bg-raised);
+  border-radius: var(--radius-control);
+  width: 100%;
+  max-width: 26rem;
+}
+
+.warmup-panel__heading {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.warmup-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.warmup-row__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-1);
+}
+
+.warmup-row__label {
+  font-size: var(--text-sm);
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.warmup-row__meta {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.warmup-row__bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+.warmup-row__fill {
+  height: 100%;
+  background: var(--text-secondary);
+  border-radius: 2px;
+  transition: width var(--dur-base) var(--ease);
+}
+
+/* No bytes yet — a model already on disk never streams any. Rather than an
+ * animated stripe (the recording pulse is the one looping animation the
+ * system permits), a static hazard texture plus the ticking elapsed-seconds
+ * label is what proves the app is still working. */
+.warmup-row__bar--indeterminate {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--text-tertiary) 0 6px,
+    transparent 6px 12px
+  );
+  opacity: 0.3;
+}
+
+.warmup-row__bar--ready .warmup-row__fill {
+  background: var(--ok);
+}
+
+.warmup-row__bar--failed {
+  background: color-mix(in srgb, var(--warn) 25%, var(--bg-sunken));
+}
+
+.warmup-panel__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--warn-text);
+}
+
+.warmup-panel__hint p {
+  margin: 0;
+}
+
+.warmup-panel__errors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.warmup-panel__error-kind {
+  text-transform: capitalize;
+  font-weight: 500;
+}
+
+/* An exception message is one long unbroken string with no spaces to wrap on
+ * — without this it pushes the panel wider than the column it sits in. */
+.warmup-panel__error-text {
+  overflow-wrap: anywhere;
+}

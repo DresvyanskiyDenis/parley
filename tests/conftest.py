@@ -1,0 +1,15 @@
+from __future__ import annotations
+
+import pytest
+
+from parley.storage.db import Database
+
+
+@pytest.fixture
+async def tmp_db() -> Database:
+    """Create an in-memory database for testing."""
+    db = Database(":memory:")
+    await db.connect()
+    await db.apply_schema()
+    yield db
+    await db.close()

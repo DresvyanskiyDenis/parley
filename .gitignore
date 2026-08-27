@@ -1,0 +1,76 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# uv
+uv.lock.bak
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node / Vite
+node_modules/
+dist-ssr/
+*.local
+
+# Models, caches, audio dumps — never commit.
+# Anchored: `models/` unanchored also swallowed src/parley/models/,
+# which is the wire protocol, not a weights directory.
+/models/
+*.safetensors
+*.gguf
+*.bin
+/data/
+/recordings/
+*.wav
+*.flac
+*.m4a
+*.mp3
+# Keep small committed test fixtures so contributors / CI can run
+# `make test-all --with-heavy` without regenerating them.
+!tests/fixtures/*.wav
+
+# Secrets, env, local config
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+.claude/
+
+# Test artefacts
+.coverage
+coverage/
+htmlcov/
+.pytest_cache/
+
+# Vendored ML weights — downloaded via 'make bundle-pyannote'
+vendor/
+
+# web build output
+web/dist/
+web/node_modules/
+
+# Vendored llama.cpp runtime — copied in by 'make llama', 52 MB of binaries
+native/llama.cpp/
+
+# Screenshot / review artefacts from the browser verification pass
+.playwright-mcp/
+/record-*.png

@@ -1,0 +1,222 @@
+/* App shell — the nav rail and the content column. See docs/DESIGN.md
+ * §Layout: "a fixed 240px left rail ... a content column capped at 1120px,
+ * and nothing else." Two local constants below (rail-width-icon,
+ * rail-bar-height) are grid multiples, not one-off magic numbers. */
+
+:root {
+  --rail-width-icon: 4.5rem; /* 72px = 9 * 8px grid unit */
+  --rail-bar-height: 4rem;   /* 64px = 8 * 8px grid unit */
+}
+
+.app-shell {
+  height: 100vh;
+  display: flex;
+}
+
+.app-shell__main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* The shell owns the page frame — max width, gutters, bottom air. Views set
+ * their own vertical rhythm and, where the content wants it, a narrower
+ * measure; none of them re-pad horizontally, or the routes stop sharing a
+ * left edge. */
+.app-shell__content {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-8) var(--s-24);
+}
+
+/* --- The rail itself --- */
+
+.rail {
+  width: var(--rail-width);
+  flex-shrink: 0;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-right: 1px solid var(--hairline);
+}
+
+.rail__brand {
+  padding: var(--s-6) var(--s-6) var(--s-4);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.rail__nav {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) 0;
+}
+
+.rail__link {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-6);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-left: 2px solid transparent;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.rail__link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.rail__link:hover {
+  color: var(--text);
+  background: var(--bg-raised);
+}
+
+.rail__link--active {
+  color: var(--text);
+  font-weight: 600;
+  border-left-color: var(--accent);
+}
+
+.rail__footer {
+  padding: var(--s-4) var(--s-6);
+  border-top: 1px solid var(--hairline);
+}
+
+.rail__theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.rail__theme-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.rail__theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--text-secondary);
+}
+
+/* Icon-only rail: 900px is the breakpoint docs/DESIGN.md names for the
+ * collapse. The label stays in the DOM (and in the accessibility tree) —
+ * only its visual box shrinks to nothing, the same technique global.css
+ * uses for .visually-hidden, just gated by width instead of being
+ * permanent. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .rail {
+    width: var(--rail-width-icon);
+  }
+
+  .rail__brand {
+    padding: var(--s-6) var(--s-2) var(--s-4);
+    text-align: center;
+    font-size: var(--text-sm);
+  }
+
+  .rail__link {
+    justify-content: center;
+    padding: var(--s-3) 0;
+  }
+
+  .rail__link-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .rail__footer {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+/* Bottom bar under 600px: the rail leaves the flex row (position: fixed)
+ * so .app-shell__main naturally takes the full width; it only needs
+ * clearance at the bottom for the fixed bar. */
+@media (max-width: 599px) {
+  .rail {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: var(--rail-bar-height);
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid var(--hairline);
+    z-index: 10;
+  }
+
+  .rail__brand {
+    display: none;
+  }
+
+  .rail__nav {
+    flex: 1;
+    flex-direction: row;
+    padding: 0;
+    gap: 0;
+  }
+
+  .rail__link {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1) 0;
+    border-left: none;
+    border-top: 2px solid transparent;
+  }
+
+  .rail__link--active {
+    border-left-color: transparent;
+    border-top-color: var(--accent);
+  }
+
+  .rail__link-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: nowrap;
+    font-size: var(--text-xs);
+  }
+
+  .rail__footer {
+    padding: 0 var(--s-4);
+    border-top: none;
+    border-left: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+  }
+
+  .app-shell__main {
+    padding-bottom: var(--rail-bar-height);
+  }
+}

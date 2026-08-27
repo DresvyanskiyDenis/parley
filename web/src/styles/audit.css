@@ -1,0 +1,299 @@
+/* Audit log — a dense data table. See docs/DESIGN.md.
+ *
+ * Shared between the Audit page (views/Audit.tsx, which owns filtering and
+ * pagination) and the standalone AuditTable presentational component — both
+ * render the same table shape, so they share this class vocabulary.
+ *
+ * Machine facts (ids, timestamps, durations, event names) are --font-mono
+ * with tabular-nums so the columns line up; hierarchy comes from hairline
+ * row separators and weight, never fills, zebra stripes or boxes. */
+
+.audit-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.audit-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.audit-title {
+  font-size: var(--text-xl);
+}
+
+.audit-subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* --- filter row -----------------------------------------------------
+ * A row of controls, not a panel — no fill, no border box. Separated from
+ * the table below by a hairline, in keeping with "borders are hairlines or
+ * nothing". */
+
+.audit-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-6);
+  padding-bottom: var(--s-6);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.filter-group > label,
+.filter-group-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.filter-event-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+}
+
+.filter-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.filter-select,
+.filter-input {
+  height: 32px;
+  min-width: 180px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.filter-select:focus-visible,
+.filter-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.filter-clear {
+  align-self: center;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--text-sm);
+  color: var(--link);
+  cursor: pointer;
+}
+
+.filter-clear:hover {
+  text-decoration: underline;
+}
+
+/* --- feedback rows ----------------------------------------------------- */
+
+.audit-error {
+  padding: var(--s-3) 0;
+  border-left: 3px solid var(--warn);
+  padding-left: var(--s-3);
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+.audit-summary {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}
+
+/* --- empty / loading states ---------------------------------------------
+ * Rule 3: an empty state says what to do, in one sentence, with the action
+ * next to it — never "No data". */
+
+.audit-table-loading,
+.audit-table-empty {
+  padding: var(--s-16) 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.audit-table-empty a,
+.audit-table-empty button {
+  color: var(--link);
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.audit-table-empty a:hover,
+.audit-table-empty button:hover {
+  text-decoration: underline;
+}
+
+/* --- table ---------------------------------------------------------------
+ * No boxes, no zebra striping. Header is sticky within its scroll region;
+ * rows are separated by a single hairline. */
+
+.audit-table-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.audit-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.audit-table th.is-numeric,
+.audit-table td.is-numeric {
+  text-align: right;
+}
+
+.audit-table tbody tr {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.audit-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.audit-table td {
+  padding: var(--s-2) var(--s-3);
+  vertical-align: top;
+  color: var(--text);
+}
+
+.id-cell,
+.timestamp-cell,
+.event-type-cell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.event-type-cell {
+  color: var(--text-secondary);
+}
+
+.meeting-cell {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+.meeting-link {
+  color: var(--link);
+}
+
+.no-meeting {
+  color: var(--text-tertiary);
+}
+
+.user-cell {
+  white-space: nowrap;
+}
+
+.details-cell {
+  max-width: 340px;
+}
+
+.details-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--text-xs);
+  color: var(--link);
+  cursor: pointer;
+}
+
+.details-toggle:hover {
+  text-decoration: underline;
+}
+
+.details-json {
+  margin: var(--s-2) 0 0;
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg-sunken);
+  border-radius: var(--radius-control);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--lh-ui);
+  color: var(--text-secondary);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* --- pagination ---------------------------------------------------------- */
+
+.audit-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  padding-top: var(--s-2);
+}
+
+.pagination-info {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.btn {
+  height: 32px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-sunken);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

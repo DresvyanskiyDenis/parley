@@ -1,0 +1,313 @@
+/* Overlay — the always-on-top live-recording popup (?overlay=1, same bundle,
+ * separate root component; see App.tsx). See docs/DESIGN.md.
+ *
+ * This is the one surface in the app that is a genuinely floating layer, so
+ * it is the one place --shadow-float is correct. It has no page chrome of
+ * its own (no rail, no title bar) — the entire viewport IS the card. Sized
+ * for ~380x260 by default but must keep working readably from roughly
+ * 220x140 up to a maximized window, so almost every rule below is wrapped in
+ * a container query rather than a fixed breakpoint. */
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+}
+
+.overlay {
+  container-type: size;
+  container-name: overlay;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-raised);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--lh-ui);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  /* This is a glanced-at HUD, not a document — no accidental text selection
+     while clicking around it. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* --- header: state + elapsed, legible at a glance --------------------- */
+
+.overlay__header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.overlay__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+/* The recording pulse is the one continuous animation the whole app is
+ * permitted (docs/DESIGN.md "Motion"). It lives here, and nowhere else,
+ * because a recording light that doesn't breathe reads as stuck, not calm. */
+.overlay__dot[data-active="true"] {
+  background: var(--record);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay__dot[data-active="true"] {
+    animation: overlay-record-pulse 1.6s var(--ease) infinite;
+  }
+
+  @keyframes overlay-record-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+.overlay__dot[data-paused="true"] {
+  background: var(--warn);
+  animation: none;
+}
+
+/* State is named in text too — the dot alone never carries the meaning. */
+.overlay__title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overlay__elapsed {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* --- VU strip ----------------------------------------------------------
+ * Functional data, not a "traffic light": the fill stays neutral ink and
+ * only shifts to --warn once a channel is hot enough to clip. --record is
+ * reserved for the live-recording state alone, so it never appears here. */
+
+.overlay-vu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.overlay-vu__row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.overlay-vu__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-tertiary);
+}
+
+.overlay-vu__bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+
+.overlay-vu__fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--text-tertiary);
+  transition: width var(--dur-fast) linear;
+}
+
+.overlay-vu__fill[data-hot="true"] {
+  background: var(--warn);
+}
+
+/* Below ~200px tall the VU strip is the first thing to go — dot + timer +
+   transcript still say everything that matters at a glance. */
+@container overlay (max-height: 200px) {
+  .overlay-vu {
+    display: none;
+  }
+}
+
+/* --- live transcript ----------------------------------------------------
+ * Sans, not the reading serif used on Meeting/Minutes: this surface is
+ * glanced at mid-call, not read start to finish, and a serif renders worse
+ * at the small sizes a HUD this size needs. The newest word is always the
+ * one nearest the bottom edge — content is bottom-anchored and clipped
+ * upward rather than scrolled, so it can never end up hidden below the
+ * controls bar. */
+
+.overlay__words {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--s-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--text-md);
+  line-height: var(--lh-ui);
+}
+
+.overlay__word {
+  white-space: nowrap;
+}
+
+.overlay__empty {
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--text-tertiary);
+}
+
+/* Room to breathe once the window is genuinely large. */
+@container overlay (min-width: 480px) and (min-height: 320px) {
+  .overlay__words {
+    font-size: var(--text-lg);
+  }
+}
+
+/* --- inline error band --------------------------------------------------
+ * Text stays neutral ink (guaranteed AA against --bg-raised in both
+ * themes); --warn marks the row as a left bar only — a 3:1 non-text pairing
+ * is all WCAG asks of a graphical indicator, and --warn measured below AA
+ * for small body text on the dark ground. Meaning never rides on color
+ * alone here: role="alert" plus the message text carry it. */
+
+.overlay__error {
+  flex-shrink: 0;
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--hairline);
+  border-left: 3px solid var(--warn);
+  font-size: var(--text-xs);
+  line-height: var(--lh-ui);
+  color: var(--text);
+}
+
+.overlay__error-hint {
+  color: var(--text-secondary);
+}
+
+/* --- controls ------------------------------------------------------------
+ * One accent per screen: Finish is the single primary (accent-filled)
+ * action, present in both the recording and paused states, so it's never
+ * competing with a second blue element. Pause/Resume toggle a neutral
+ * secondary button; Stop — the lowest-stakes action, it just keeps you in
+ * the overlay — is a hairline ghost button. */
+
+.overlay__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--hairline);
+  flex-shrink: 0;
+}
+
+.overlay-btn {
+  appearance: none;
+  border: none;
+  border-radius: var(--radius-control);
+  height: 28px;
+  padding: 0 var(--s-3);
+  font: 600 var(--text-xs) / 1 var(--font-ui);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+
+.overlay-btn:active {
+  opacity: 0.85;
+}
+
+.overlay-btn--secondary {
+  background: var(--bg-sunken);
+  color: var(--text);
+}
+
+.overlay-btn--secondary:hover {
+  background: var(--hairline);
+}
+
+.overlay-btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--hairline);
+}
+
+.overlay-btn--ghost:hover {
+  background: var(--bg-sunken);
+}
+
+.overlay-btn--primary {
+  margin-left: auto;
+  background: var(--accent);
+  /* --paper is a constant warm-white in both themes (unlike --bg, which
+     flips to near-black in dark mode) — exactly what a fixed accent fill
+     needs for its foreground. */
+  color: var(--paper);
+}
+
+.overlay-btn--primary:hover {
+  opacity: 0.92;
+}
+
+.overlay__hint {
+  font-size: var(--text-xs);
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* --- narrow-window fallback ---------------------------------------------
+ * Below ~240px wide there's no room for both the uppercase state label and
+ * the timer — the timer is the number people actually glance at, the dot
+ * already carries the state, so the label goes first. */
+@container overlay (max-width: 240px) {
+  .overlay__title {
+    display: none;
+  }
+}
+
+@container overlay (max-width: 300px) {
+  .overlay__header,
+  .overlay-vu,
+  .overlay__words,
+  .overlay__controls {
+    padding-left: var(--s-2);
+    padding-right: var(--s-2);
+  }
+}

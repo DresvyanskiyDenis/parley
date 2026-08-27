@@ -1,0 +1,307 @@
+/* The model-download panel — see docs/DESIGN.md structural rule 4. Every
+ * long operation shows determinate bytes when known, elapsed seconds when
+ * not; never a bare spinner. No filled card: this lives inside the LLM
+ * backend settings section and separates from it with space and a hairline
+ * only. */
+
+.ollama-picker {
+  margin-top: var(--s-8);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--hairline);
+}
+
+.ollama-picker__intro {
+  margin-bottom: var(--s-6);
+}
+
+.ollama-picker__heading {
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin: 0 0 var(--s-2) 0;
+}
+
+.ollama-picker__intro-text {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: var(--lh-ui);
+  max-width: 60ch;
+}
+
+.ollama-picker__error {
+  color: var(--record-text);
+  font-size: var(--text-sm);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: var(--s-4);
+}
+
+.ollama-picker__section {
+  margin-bottom: var(--s-8);
+}
+
+.ollama-picker__section:last-child {
+  margin-bottom: 0;
+}
+
+.ollama-picker__header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+
+.ollama-picker__section-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin: 0;
+}
+
+.ollama-picker__bulk-total {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.ollama-picker__bulk-btn {
+  margin-left: auto;
+  background: var(--accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-control);
+  padding: var(--s-2) var(--s-4);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: opacity var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+
+.ollama-picker__bulk-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.ollama-picker__bulk-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ML model rows */
+.ollama-picker__model-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ollama-picker__model-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ollama-picker__model-item:last-child {
+  border-bottom: none;
+}
+
+.ollama-picker__model-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.ollama-picker__model-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+
+.ollama-picker__model-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.ollama-picker__model-size {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.ollama-picker__model-desc {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  line-height: var(--lh-ui);
+}
+
+.ollama-picker__model-err {
+  font-size: var(--text-xs);
+  color: var(--record-text);
+}
+
+.ollama-picker__footnote {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin: var(--s-2) 0 0 0;
+}
+
+.ollama-picker__empty {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* Installed Ollama models table */
+.ollama-picker__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ollama-picker__table th {
+  text-align: left;
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+
+.ollama-picker__table td {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--text-sm);
+}
+
+.ollama-picker__table code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+/* Pull-by-tag form */
+.ollama-picker__pull-form {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+.ollama-picker__pull-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  padding: var(--s-2) var(--s-3);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.ollama-picker__pull-input:focus {
+  outline: none;
+  border-color: var(--focus);
+}
+
+.ollama-picker__pull-status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+}
+
+.ollama-picker__pull-status-name {
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+/* Status affordances */
+.ollama-picker__checking-badge {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.ollama-picker__ok-group {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  white-space: nowrap;
+}
+
+.ollama-picker__installed-badge {
+  color: var(--ok-text);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+
+.ollama-picker__recheck-btn,
+.ollama-picker__pull-btn {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--text);
+  border-radius: var(--radius-control);
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.ollama-picker__recheck-btn:hover,
+.ollama-picker__pull-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--bg-raised);
+}
+
+.ollama-picker__pull-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Progress — the panel's most important state. */
+.ollama-picker__progress {
+  flex: 0 0 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.ollama-picker__progress-bar {
+  height: 6px;
+  background: var(--bg-sunken);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.ollama-picker__progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width var(--dur-base) var(--ease);
+}
+
+.ollama-picker__progress-text {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+/* Indeterminate: a static stripe, not a sliding gradient. Motion is
+ * reserved for the recording pulse; here the ticking elapsed-seconds text
+ * in .ollama-picker__progress-text is what proves the app is not stuck. */
+.ollama-picker__progress-bar--indet {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--text-tertiary) 0,
+    var(--text-tertiary) 3px,
+    transparent 3px,
+    transparent 7px
+  );
+  opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+  .ollama-picker__model-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+  }
+
+  .ollama-picker__progress {
+    flex: 1 1 auto;
+  }
+}

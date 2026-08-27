@@ -1,0 +1,130 @@
+[project]
+name = "parley"
+version = "0.2.0"
+description = "Parley — fully-local meeting recorder, transcriber and minute-taker. Runs as a local web app in the browser."
+readme = "README.md"
+authors = [
+    { name = "Denis Dresvyanskiy", email = "dresvyanskiydenis@gmail.com" }
+]
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["meeting", "transcription", "stt", "whisper", "local-ai", "privacy", "offline"]
+classifiers = [
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "anyio>=4.3,<5.0",
+    "aiofiles>=24.0,<25.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.2,<3.0",
+    "aiosqlite>=0.20,<1.0",
+    "click>=8.1,<9.0",
+    "rich>=13.0,<14.0",
+    "platformdirs>=4.2,<5.0",
+    "httpx>=0.27,<1.0",
+    "python-dateutil>=2.9,<3.0",
+    "markdown-it-py>=3.0,<4.0",
+    "python-docx>=1.1,<2.0",
+    "weasyprint>=62.0,<70.0",
+    # truststore routes Python's httpx/urllib3 through the macOS keychain so
+    # HuggingFace + Ollama HTTPS calls work behind a corporate MITM proxy. The
+    # sidecar imports it at boot regardless of the ML extras, so it lives in
+    # core deps — not in the optional `ml` group.
+    "truststore>=0.10,<1.0",
+    # Web shell — replaces the Tauri/Rust process. uvicorn[standard] pulls in
+    # websockets + uvloop + httptools; the WebSocket carries the whole sidecar
+    # protocol, so it is not optional.
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30,<1.0",
+    "python-multipart>=0.0.9,<1.0",
+]
+
+[project.optional-dependencies]
+ml = [
+    "mlx-whisper>=0.4,<1.0",
+    "mlx-lm>=0.18,<1.0",
+    "parakeet-mlx>=0.2,<1.0",
+    # pyannote 3.x reads `torchaudio.AudioMetaData` at import time. That
+    # symbol was removed in torchaudio 2.5; pin <2.5 (and matching torch)
+    # until pyannote ships a fix. Verified: pyannote.audio 3.4 + torch 2.4.1
+    # + torchaudio 2.4.1 imports cleanly.
+    "pyannote.audio>=3.3,<4.0",
+    # pyannote 3.4 still calls hf_hub_download(use_auth_token=...), which
+    # huggingface_hub deleted in 1.0 — model download dies with TypeError
+    # before diarisation ever starts. Pin until pyannote ships the rename to
+    # `token`. Verified broken with huggingface_hub 1.28.0.
+    "huggingface_hub>=0.30,<1.0",
+    "gliner>=0.2,<1.0",
+    "ollama>=0.3,<1.0",
+    "torch>=2.3,<2.5",
+    "torchaudio>=2.3,<2.5",
+]
+
+[project.scripts]
+parley = "parley.cli:main"
+parley-sidecar = "parley.sidecar.server:main"
+parley-web = "parley.web.launcher:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27,<1.0",  # also the FastAPI TestClient transport
+    "black>=24.0",
+    # Pinned to the 0.15 line: ruff 0.16 widened the default rule set, and
+    # the ported sidecar was written against 0.15's defaults. Bumping is a
+    # deliberate cleanup, not a side effect of a fresh sync.
+    "ruff>=0.15,<0.16",
+    "mypy>=1.10",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "pytest-timeout>=2.4.0",
+    "pyinstaller>=6.22.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+# server.py must run truststore.inject_into_ssl() and _wire_bundled_hf_cache()
+# *before* pyannote / huggingface_hub get imported (they capture env vars and
+# SSL contexts at import time). This unavoidably puts module-level code above
+# imports — exactly what E402 forbids.
+"src/parley/sidecar/server.py" = ["E402"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["mlx_lm", "mlx_lm.*", "mlx_whisper", "mlx_whisper.*", "parakeet_mlx", "parakeet_mlx.*", "gliner", "gliner.*", "pyannote", "pyannote.*", "weasyprint", "weasyprint.*", "docx", "docx.*"]
+ignore_missing_imports = true
+
+# Tests rely on monkeypatching, MagicMock, and dynamic fixtures — relax
+# strict-mode rules that don't reflect real defects.
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_decorators = false
+disallow_incomplete_defs = false
+warn_return_any = false
+check_untyped_defs = false
+disallow_untyped_calls = false
+disallow_any_generics = false
+disallow_subclassing_any = false
+ignore_errors = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

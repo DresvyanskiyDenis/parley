@@ -1,0 +1,760 @@
+/* Meeting — the transcript is the page. See docs/DESIGN.md structural rule 7:
+ * nothing competes with the transcript/minutes for width or contrast. Reading
+ * surfaces use `.reading` (serif, 68ch) from global.css; everything else here
+ * is chrome — font-ui, or font-mono for machine facts.
+ *
+ * --record/--warn/--ok read at ~3.7-4.1:1 against --night-900 at small text
+ * sizes — under the AA floor. Mixing 70% signal / 30% --text keeps the hue
+ * legible as "red"/"amber"/"green" while restoring >=4.5:1 in both themes
+ * (verified by hand; see PR notes). Only for small TEXT — dots, fills and
+ * filled-button backgrounds keep the pure token. */
+
+.meeting-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.meeting-view--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-16) 0;
+}
+
+.meeting-view-empty-text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}
+
+.meeting-view-empty-action {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--link);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.meeting-view-empty-action:hover {
+  text-decoration: underline;
+}
+
+.meeting-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-6);
+  font-size: var(--text-sm);
+}
+
+.breadcrumb-link {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--link);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-separator {
+  color: var(--text-tertiary);
+}
+
+.breadcrumb-current {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.meeting-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-8);
+}
+
+@media (min-width: 900px) {
+  .meeting-layout {
+    grid-template-columns: 1fr 240px;
+    gap: var(--s-12);
+  }
+}
+
+.meeting-content {
+  min-width: 0;
+}
+
+.meeting-tabs {
+  display: flex;
+  gap: var(--s-6);
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: var(--s-8);
+}
+
+.meeting-tab {
+  position: relative;
+  top: 1px;
+  padding: var(--s-3) 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.meeting-tab:hover {
+  color: var(--text);
+}
+
+.meeting-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.meeting-tab-content {
+  min-height: 320px;
+}
+
+/* SummaryView — the minutes read as long-form text; only the toolbar is UI
+ * chrome. No card, no background, no border — the page itself is the frame. */
+.summary-view--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-8) 0;
+}
+
+.summary-view--empty .empty-state p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}
+
+.summary-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-6);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.summary-generate-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.summary-template-select {
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  max-width: 220px;
+}
+
+.summary-template-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.summary-toolbar-btn {
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.summary-toolbar-btn:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+  background: var(--bg-raised);
+}
+
+.summary-toolbar-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The one filled control on this page — the action that actually produces
+ * the minutes. Everything else stays a quiet outline (rule 1: one accent). */
+.summary-toolbar-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.summary-toolbar-btn--primary:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  opacity: 0.88;
+}
+
+.model-missing-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  padding: var(--s-1) 0 var(--s-4) var(--s-4);
+  margin: 0 0 var(--s-4) 0;
+  border-left: 2px solid var(--hairline);
+  font-size: var(--text-sm);
+}
+
+.model-missing-card p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.model-missing-card code {
+  background: var(--bg-sunken);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.pipeline-summary-stream {
+  padding: var(--s-4) 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+/* Long-form reading surface — combined with `.reading` (global.css) on the
+ * element itself. This layer only carries internal spacing rhythm. */
+.prose h1 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin: 0 0 var(--s-4) 0;
+}
+
+.prose h2 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  margin: var(--s-8) 0 var(--s-2) 0;
+}
+
+.prose h3 {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin: var(--s-6) 0 var(--s-2) 0;
+}
+
+.prose p {
+  margin: 0 0 var(--s-4) 0;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 var(--s-4) 0;
+  padding-left: var(--s-6);
+}
+
+.prose li {
+  margin-bottom: var(--s-2);
+}
+
+.prose li::marker {
+  color: var(--text-tertiary);
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose em {
+  font-style: italic;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  background: var(--bg-sunken);
+  color: var(--text);
+  padding: 2px 5px;
+  border-radius: 2px;
+}
+
+.summary-footer {
+  margin-top: var(--s-8);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.pipeline-error {
+  margin-top: var(--s-4);
+  color: var(--record-text);
+  font-size: var(--text-sm);
+}
+
+/* TranscriptView — the page. `.reading` (applied on the root element) caps
+ * the measure and sets the serif; only machine facts opt back into font-ui
+ * / font-mono. */
+.transcript-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.transcript-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--s-6);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.transcript-copy-btn {
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.transcript-copy-btn:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+  background: var(--bg-raised);
+}
+
+.transcript-copy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.transcript-bubble {
+  padding: var(--s-6) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.transcript-bubble:last-child {
+  border-bottom: none;
+}
+
+.transcript-bubble-header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+}
+
+.transcript-timestamp {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}
+
+.transcript-bubble-content {
+  color: var(--text);
+}
+
+.transcript-word {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.transcript-word:hover {
+  background: var(--bg-raised);
+}
+
+.transcript-word-edit {
+  padding: 0 var(--s-1);
+  background: var(--bg-sunken);
+  border: none;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 2px;
+  color: var(--text);
+  font-size: var(--text-md);
+  outline: none;
+}
+
+/* SpeakerLabel — a machine fact, rendered in mono, editable in place. Never
+ * a pill: rule says only a live status badge gets that shape. */
+.speaker-label-chip {
+  margin-left: calc(-1 * var(--s-2));
+  padding: var(--s-1) var(--s-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.speaker-label-chip:hover {
+  background: var(--bg-raised);
+  border-color: var(--hairline);
+}
+
+.speaker-label-input {
+  margin-left: calc(-1 * var(--s-2));
+  padding: var(--s-1) var(--s-2);
+  background: var(--bg-sunken);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  outline: none;
+  min-width: 90px;
+}
+
+/* AudioPlayer */
+.audio-player {
+  padding: var(--s-6) 0;
+}
+
+.audio-player.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}
+
+.audio-native-controls {
+  width: 100%;
+  margin-bottom: var(--s-4);
+}
+
+.audio-timeline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.audio-time {
+  min-width: 40px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.audio-scrubber {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: var(--hairline);
+  border-radius: 1px;
+  outline: none;
+  cursor: pointer;
+}
+
+.audio-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.audio-scrubber::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.audio-scrubber::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Metadata — a quiet side column on desktop, a collapsible header on narrow
+ * viewports (native <details>, no JS state). Never a card. */
+.meeting-metadata {
+  order: -1;
+}
+
+@media (min-width: 900px) {
+  .meeting-metadata {
+    order: 0;
+  }
+}
+
+.meeting-metadata summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--s-3);
+  margin-bottom: var(--s-4);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.meeting-metadata summary::-webkit-details-marker {
+  display: none;
+}
+
+.meeting-metadata summary::after {
+  content: '\25BE';
+  color: var(--text-tertiary);
+  font-size: 10px;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.meeting-metadata[open] summary::after {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 900px) {
+  .meeting-metadata summary {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .meeting-metadata summary::after {
+    display: none;
+  }
+}
+
+.metadata-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--text-sm);
+}
+
+.metadata-row:last-child {
+  border-bottom: none;
+}
+
+.metadata-label {
+  color: var(--text-secondary);
+}
+
+.metadata-value {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
+.metadata-anonymised {
+  color: var(--warn-text);
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.metadata-section {
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--hairline);
+}
+
+.metadata-section-title {
+  margin: 0 0 var(--s-3) 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.metadata-speakers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.metadata-speaker {
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.metadata-speaker:last-child {
+  border-bottom: none;
+}
+
+.metadata-speakers-empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.metadata-rediarise {
+  width: 100%;
+  margin-top: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.metadata-rediarise:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+  background: var(--bg-raised);
+}
+
+.metadata-rediarise:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.metadata-rediarise-error {
+  margin: var(--s-2) 0 0 0;
+  color: var(--record-text);
+  font-size: var(--text-xs);
+}
+
+/* Export controls */
+.export-controls {
+  position: relative;
+}
+
+.export-button {
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.export-button:hover:not(:disabled) {
+  border-color: var(--text-tertiary);
+  background: var(--bg-raised);
+}
+
+.export-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.export-menu {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  left: 0;
+  right: 0;
+  background: var(--bg-raised);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  z-index: 10;
+}
+
+.export-menu-item {
+  display: block;
+  width: 100%;
+  padding: var(--s-3);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.export-menu-item:last-child {
+  border-bottom: none;
+}
+
+.export-menu-item:hover {
+  background: var(--bg-sunken);
+}
+
+.export-status {
+  margin-top: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-control);
+  font-size: var(--text-xs);
+  line-height: var(--lh-ui);
+}
+
+.export-status--success {
+  color: var(--ok-text);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+.export-status--error {
+  color: var(--record-text);
+  background: color-mix(in srgb, var(--record) 12%, transparent);
+}

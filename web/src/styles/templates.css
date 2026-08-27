@@ -1,0 +1,319 @@
+/* Templates — list on the left, editor on the right, no chrome between them.
+ * A single hairline divider, no card borders, no fills. See docs/DESIGN.md. */
+
+.templates-view {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.templates-heading {
+  margin: 0 0 var(--s-6) 0;
+}
+
+.templates-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .templates-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .templates-layout__list {
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+    padding-right: 0;
+    padding-bottom: var(--s-6);
+    max-height: 40vh;
+  }
+}
+
+.templates-layout__list {
+  border-right: 1px solid var(--hairline);
+  padding-right: var(--s-6);
+  min-height: 0;
+  display: flex;
+}
+
+.templates-layout__editor {
+  padding-left: var(--s-8);
+  min-height: 0;
+  display: flex;
+}
+
+/* Template list */
+.template-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+}
+
+.template-list__header {
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.template-list__new-btn {
+  background: var(--accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-control);
+  padding: var(--s-2) var(--s-3);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.template-list__new-btn:hover {
+  opacity: 0.88;
+}
+
+.template-list__reset-link {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.template-list__reset-link:hover {
+  color: var(--text);
+}
+
+.template-list__items {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.template-list__item {
+  padding: var(--s-4) 0 var(--s-4) var(--s-3);
+  border-bottom: 1px solid var(--hairline);
+  border-left: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.template-list__item:hover {
+  background: var(--bg-raised);
+}
+
+.template-list__item--active {
+  border-left-color: var(--accent);
+  background: var(--bg-raised);
+}
+
+.template-list__item-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.template-list__item-description {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.template-list__chip {
+  display: inline-block;
+  width: fit-content;
+  padding: 1px var(--s-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.template-list__chip--builtin {
+  border: 1px solid var(--hairline);
+  color: var(--text-secondary);
+}
+
+.template-list__chip--custom {
+  border: 1px solid var(--accent);
+  color: var(--link);
+}
+
+.template-list__item-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-1);
+}
+
+.template-list__action-btn {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--text);
+  border-radius: var(--radius-control);
+  padding: 2px var(--s-2);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.template-list__action-btn:hover {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+/* Delete is the one destructive action here — text only, in --record,
+ * never filled (rule 5: filled red invites the accidental click it warns
+ * about). */
+.template-list__action-btn--delete {
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  padding: 2px 0;
+}
+
+.template-list__action-btn--delete:hover {
+  border-color: transparent;
+  background: none;
+  color: var(--record-text);
+}
+
+/* Template editor */
+.template-editor {
+  width: 100%;
+  overflow-y: auto;
+}
+
+.template-editor__empty {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  padding-top: var(--s-8);
+}
+
+.template-editor__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  max-width: 68ch;
+  padding-bottom: var(--s-12);
+}
+
+.template-editor__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.template-editor__label {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.template-editor__input,
+.template-editor__select,
+.template-editor__textarea {
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  padding: var(--s-2) var(--s-3);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.template-editor__input:focus-visible,
+.template-editor__select:focus-visible,
+.template-editor__textarea:focus-visible {
+  border-color: var(--focus);
+}
+
+.template-editor__input:disabled,
+.template-editor__select:disabled,
+.template-editor__textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Model override is a machine fact (a model id). */
+.template-editor__input--mono {
+  font-family: var(--font-mono);
+}
+
+.template-editor__textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: var(--lh-ui);
+}
+
+/* The prompt body is structured, placeholder-bearing text — an editing
+ * surface, not prose, so it gets the mono face like Raycast's snippet
+ * editor. */
+.template-editor__textarea--mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  min-height: 320px;
+}
+
+.template-editor__hint {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.template-editor__hint code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.template-editor__actions {
+  display: flex;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+}
+
+.template-editor__save-btn {
+  background: var(--accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-control);
+  padding: var(--s-2) var(--s-6);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.template-editor__save-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.template-editor__save-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.template-editor__discard-btn {
+  background: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--text);
+  border-radius: var(--radius-control);
+  padding: var(--s-2) var(--s-6);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.template-editor__discard-btn:hover:not(:disabled) {
+  background: var(--bg-raised);
+}
+
+.template-editor__discard-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
