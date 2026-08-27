@@ -5,9 +5,9 @@ from __future__ import annotations
 import pytest
 from pathlib import Path
 
-from parley.export import ExportRequest, ExportError, export
-from parley.export.markdown import to_markdown, to_confluence_markdown
-from parley.export.text import to_text
+from stenopad.export import ExportRequest, ExportError, export
+from stenopad.export.markdown import to_markdown, to_confluence_markdown
+from stenopad.export.text import to_text
 
 
 @pytest.fixture
@@ -103,7 +103,7 @@ def test_to_text_strips_formatting() -> None:
 
 def test_to_docx_basic(sample_request: ExportRequest, tmp_path: Path) -> None:
     """Test DOCX export."""
-    from parley.export.docx import to_docx
+    from stenopad.export.docx import to_docx
 
     dest = tmp_path / "test.docx"
     bytes_written = to_docx(sample_request, dest)
@@ -126,7 +126,7 @@ def test_to_pdf_with_weasyprint(sample_request: ExportRequest, tmp_path: Path) -
     except (ImportError, OSError):
         pytest.skip("weasyprint not installed or system dependencies missing")
 
-    from parley.export.pdf import to_pdf
+    from stenopad.export.pdf import to_pdf
 
     markdown_content = to_markdown(sample_request)
     dest = tmp_path / "test.pdf"
@@ -153,7 +153,7 @@ def test_to_pdf_missing_weasyprint(
 
     monkeypatch.setattr(builtins, "__import__", mock_import)
 
-    from parley.export.pdf import to_pdf
+    from stenopad.export.pdf import to_pdf
 
     markdown_content = to_markdown(sample_request)
     dest = tmp_path / "test.pdf"

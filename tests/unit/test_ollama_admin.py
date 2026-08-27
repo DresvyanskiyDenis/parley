@@ -7,7 +7,7 @@ import json
 import httpx
 import pytest
 
-from parley.summarize import ollama_admin
+from stenopad.summarize import ollama_admin
 
 
 @pytest.mark.asyncio

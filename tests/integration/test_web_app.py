@@ -16,9 +16,9 @@ from typing import Any
 import pytest
 from starlette.testclient import TestClient
 
-from parley.web import app as web_app
-from parley.web import uploads
-from parley.web.app import create_app
+from stenopad.web import app as web_app
+from stenopad.web import uploads
+from stenopad.web.app import create_app
 
 PORT = 8477
 TOKEN = "test-token-abcdefghijklmnop"
@@ -51,7 +51,7 @@ class FakeHelper:
 
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
-    monkeypatch.setenv("PARLEY_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("STENOPAD_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setattr(web_app.audio_helper, "AudioHelper", FakeHelper)
     with TestClient(create_app(token=TOKEN, port=PORT), base_url=BASE_URL) as test_client:
         yield test_client
@@ -194,7 +194,7 @@ def test_capture_mode_reports_native_when_the_helper_exists(client: TestClient) 
         socket.send_text(json.dumps({"type": "capture_mode", "job_id": "c1"}))
         ack = json.loads(socket.receive_text())
     assert ack["result"]["mode"] == "native"
-    assert ack["result"]["binary"].endswith("parley-audio-aarch64-apple-darwin")
+    assert ack["result"]["binary"].endswith("stenopad-audio-aarch64-apple-darwin")
 
 
 def test_capture_mode_falls_back_to_the_browser(

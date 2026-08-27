@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from parley.storage.db import Database
+from stenopad.storage.db import Database
 
 
 @pytest.mark.asyncio

@@ -29,7 +29,7 @@ dist-ssr/
 *.local
 
 # Models, caches, audio dumps — never commit.
-# Anchored: `models/` unanchored also swallowed src/parley/models/,
+# Anchored: `models/` unanchored also swallowed src/stenopad/models/,
 # which is the wire protocol, not a weights directory.
 /models/
 *.safetensors

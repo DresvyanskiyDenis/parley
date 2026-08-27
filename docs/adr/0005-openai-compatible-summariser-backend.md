@@ -25,7 +25,7 @@ resident inside the 36 GB ceiling.
 Add a third backend, `openai_compat`, speaking `/v1/chat/completions` with SSE
 streaming. It is not llama-swap-specific: llama.cpp's `llama-server`, Unsloth
 Studio, and vLLM all expose the same surface. Configured by
-`PARLEY_LLM_BACKEND=openai_compat` and `PARLEY_OPENAI_BASE_URL`.
+`STENOPAD_LLM_BACKEND=openai_compat` and `STENOPAD_OPENAI_BASE_URL`.
 
 ## Alternatives rejected
 

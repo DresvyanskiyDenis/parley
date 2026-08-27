@@ -1,10 +1,10 @@
-# Parley Web — the browser port. `make help` lists everything.
+# Stenopad Web — the browser port. `make help` lists everything.
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
 WEB      := web
-HELPER   := native/parley-audio
-HELPER_BIN := native/parley-audio-aarch64-apple-darwin
+HELPER   := native/stenopad-audio
+HELPER_BIN := native/stenopad-audio-aarch64-apple-darwin
 
 .PHONY: help install install-ml web dev build helper verify test test-all fmt clean
 
@@ -23,14 +23,14 @@ build:  ## Build the SPA into web/dist (required before `make web`)
 	cd $(WEB) && pnpm run build
 
 web: build  ## Build the SPA and open the app in the browser
-	uv run parley-web
+	uv run stenopad-web
 
-dev:  ## Vite dev server with HMR; run `uv run parley-web --no-browser` alongside
+dev:  ## Vite dev server with HMR; run `uv run stenopad-web --no-browser` alongside
 	cd $(WEB) && pnpm run dev
 
 helper:  ## Rebuild the Swift capture helper from source
 	cd $(HELPER) && swift build -c release
-	cp $(HELPER)/.build/release/ParleyAudioCapture $(HELPER_BIN)
+	cp $(HELPER)/.build/release/StenopadAudioCapture $(HELPER_BIN)
 	@echo "installed → $(HELPER_BIN)"
 
 fmt:  ## Format Python
@@ -61,6 +61,6 @@ llama: ## Vendor llama-server + its dylibs into native/ (override LLAMA_CPP_BIN)
 	rm -rf native/llama.cpp && mkdir -p native/llama.cpp
 	cp -R "$(LLAMA_CPP_BIN)/." native/llama.cpp/
 
-app: ## Build Parley.app (one-dir PyInstaller bundle; needs `make install-ml` first)
+app: ## Build Stenopad.app (one-dir PyInstaller bundle; needs `make install-ml` first)
 	pnpm --dir web build
-	uv run pyinstaller --noconfirm --distpath dist --workpath build packaging/parley.spec
+	uv run pyinstaller --noconfirm --distpath dist --workpath build packaging/stenopad.spec

@@ -4,7 +4,7 @@
 
 ## Context
 
-Parley shipped as a Tauri 2 desktop app. The engine (Python) and the UI
+Stenopad shipped as a Tauri 2 desktop app. The engine (Python) and the UI
 (React) were already decoupled by a JSON protocol; the Rust shell in between
 did three things — spawn the sidecar, spawn the Swift capture helper, and
 forward events to the webview.
@@ -19,7 +19,7 @@ long transcription blocked the progress events reporting on it.
 
 Replace the Rust shell with a FastAPI server on 127.0.0.1 that serves the same
 SPA and bridges it to the same Python engine over one WebSocket. The user runs
-`parley-web`; a browser tab opens.
+`stenopad-web`; a browser tab opens.
 
 ## Alternatives rejected
 

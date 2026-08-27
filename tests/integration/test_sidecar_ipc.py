@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.models.messages import (
+from stenopad.audit.logger import AuditLogger
+from stenopad.models.messages import (
     AlignRequest,
     AnonymizeComplete,
     AnonymizeRequest,
@@ -56,10 +56,10 @@ from parley.models.messages import (
     TranscribeStreamStop,
     Word,
 )
-from parley.sidecar.dispatcher import Dispatcher
-from parley.sidecar.jobs import JobManager
-from parley.storage.db import Database
-from parley.templates import TemplateManager
+from stenopad.sidecar.dispatcher import Dispatcher
+from stenopad.sidecar.jobs import JobManager
+from stenopad.storage.db import Database
+from stenopad.templates import TemplateManager
 
 
 @pytest.fixture
@@ -411,12 +411,12 @@ async def test_summarize_with_mock_backend(
 ) -> None:
     """Summarize with MockBackend emits TokenStream then SummarizeComplete."""
     # Patch the backend resolution
-    from parley.summarize.mock import MockBackend
+    from stenopad.summarize.mock import MockBackend
 
     def mock_get_backend(name: str, **kwargs: Any) -> MockBackend:
         return MockBackend()
 
-    monkeypatch.setattr("parley.sidecar.handlers.get_backend", mock_get_backend)
+    monkeypatch.setattr("stenopad.sidecar.handlers.get_backend", mock_get_backend)
 
     # Seed a template
     manager = TemplateManager(tmp_db)
@@ -456,7 +456,7 @@ async def test_anonymize_with_mock_gliner(
     dispatcher: Dispatcher, tmp_db: Database, events: list[OutgoingMessage], monkeypatch: Any
 ) -> None:
     """Anonymize with monkeypatched GLiNER replaces entities."""
-    from parley.ner.gliner import Entity
+    from stenopad.ner.gliner import Entity
 
     # Mock GLiNERDetector at import site
     class MockGLiNERDetector:
@@ -472,18 +472,18 @@ async def test_anonymize_with_mock_gliner(
                 ]
             return []
 
-    monkeypatch.setattr("parley.sidecar.handlers.GLiNERDetector", MockGLiNERDetector)
+    monkeypatch.setattr("stenopad.sidecar.handlers.GLiNERDetector", MockGLiNERDetector)
 
     # Mock LLMVerifier to be None (optional)
-    monkeypatch.setattr("parley.sidecar.handlers.LLMVerifier", lambda *args: None)
+    monkeypatch.setattr("stenopad.sidecar.handlers.LLMVerifier", lambda *args: None)
 
     # Patch get_backend to avoid real backend initialization
     def mock_get_backend(name: str, **kwargs: Any) -> Any:
-        from parley.summarize.mock import MockBackend
+        from stenopad.summarize.mock import MockBackend
 
         return MockBackend()
 
-    monkeypatch.setattr("parley.sidecar.handlers.get_backend", mock_get_backend)
+    monkeypatch.setattr("stenopad.sidecar.handlers.get_backend", mock_get_backend)
 
     send = await send_factory(events)
     words = [
@@ -563,7 +563,7 @@ async def test_transcribe_with_mock_whisper(
                 "language": "en",
             }
 
-    monkeypatch.setattr("parley.sidecar.handlers.WhisperTranscriber", MockWhisperTranscriber)
+    monkeypatch.setattr("stenopad.sidecar.handlers.WhisperTranscriber", MockWhisperTranscriber)
 
     await tmp_db.create_meeting("meeting-1", "Test Meeting")
 
@@ -594,19 +594,19 @@ async def test_diarize_auth_error(
     dispatcher: Dispatcher, tmp_db: Database, events: list[OutgoingMessage], monkeypatch: Any
 ) -> None:
     """Diarize with HF auth error returns AUTH_REQUIRED error."""
-    from parley.diarization import DiarizationAuthError
+    from stenopad.diarization import DiarizationAuthError
 
     # Mock PyannoteDiarizer to raise auth error
     class MockDiarizer:
         def __init__(self, model_id: str, hf_token: str | None = None) -> None:
             raise DiarizationAuthError("HF token required")
 
-    monkeypatch.setattr("parley.sidecar.handlers.PyannoteDiarizer", MockDiarizer)
+    monkeypatch.setattr("stenopad.sidecar.handlers.PyannoteDiarizer", MockDiarizer)
 
     send = await send_factory(events)
 
     # Use DiarizeRequest (TranscribeRequest path not exercised here)
-    from parley.models.messages import DiarizeRequest
+    from stenopad.models.messages import DiarizeRequest
 
     diarize_req = DiarizeRequest(
         job_id="test-job",
@@ -677,7 +677,7 @@ async def test_export_markdown(
 
     monkeypatch_settings = type("Settings", (), {"export_dir": tmp_path})()
 
-    import parley.sidecar.handlers as handlers_mod
+    import stenopad.sidecar.handlers as handlers_mod
 
     original_settings = handlers_mod._SETTINGS
     handlers_mod._SETTINGS = monkeypatch_settings
@@ -706,7 +706,7 @@ async def test_export_text(
         format="text",
     )
 
-    import parley.sidecar.handlers as handlers_mod
+    import stenopad.sidecar.handlers as handlers_mod
 
     monkeypatch_settings = type("Settings", (), {"export_dir": tmp_path})()
     original_settings = handlers_mod._SETTINGS
@@ -736,7 +736,7 @@ async def test_export_docx(
         format="docx",
     )
 
-    import parley.sidecar.handlers as handlers_mod
+    import stenopad.sidecar.handlers as handlers_mod
 
     monkeypatch_settings = type("Settings", (), {"export_dir": tmp_path})()
     original_settings = handlers_mod._SETTINGS
@@ -769,7 +769,7 @@ async def test_export_pdf(
         format="pdf",
     )
 
-    import parley.sidecar.handlers as handlers_mod
+    import stenopad.sidecar.handlers as handlers_mod
 
     monkeypatch_settings = type("Settings", (), {"export_dir": tmp_path})()
     original_settings = handlers_mod._SETTINGS
@@ -849,7 +849,7 @@ async def test_cancel_long_job(
 ) -> None:
     """Cancel sent during long summarize stops cleanly."""
     # Patch summarize backend to yield slowly
-    from parley.summarize.mock import MockBackend
+    from stenopad.summarize.mock import MockBackend
 
     class SlowMockBackend(MockBackend):
         async def generate_stream(self, model_id: str, prompt: str, params: Any) -> Any:
@@ -860,7 +860,7 @@ async def test_cancel_long_job(
     def mock_get_backend(name: str, **kwargs: Any) -> SlowMockBackend:
         return SlowMockBackend()
 
-    monkeypatch.setattr("parley.sidecar.handlers.get_backend", mock_get_backend)
+    monkeypatch.setattr("stenopad.sidecar.handlers.get_backend", mock_get_backend)
 
     manager = TemplateManager(tmp_db)
     await manager.seed_builtins_if_empty()
@@ -970,7 +970,7 @@ async def test_transcribe_stream_start(
     def mock_parakeet_init(model_id: str):
         return mock_transcriber
 
-    import parley.sidecar.handlers as handlers_module
+    import stenopad.sidecar.handlers as handlers_module
 
     monkeypatch.setattr(handlers_module, "ParakeetTranscriber", mock_parakeet_init)
 
@@ -1000,7 +1000,7 @@ async def test_transcribe_stream_chunk(
     def mock_parakeet_init(model_id: str):
         return mock_transcriber
 
-    import parley.sidecar.handlers as handlers_module
+    import stenopad.sidecar.handlers as handlers_module
 
     monkeypatch.setattr(handlers_module, "ParakeetTranscriber", mock_parakeet_init)
 
@@ -1029,7 +1029,7 @@ async def test_transcribe_stream_stop(
     """Test stopping streaming session and receiving final result."""
     from unittest.mock import AsyncMock, MagicMock
 
-    from parley.models.messages import TranscribeStreamComplete
+    from stenopad.models.messages import TranscribeStreamComplete
 
     # Mock ParakeetTranscriber
     mock_transcriber = MagicMock()
@@ -1044,7 +1044,7 @@ async def test_transcribe_stream_stop(
     def mock_parakeet_init(model_id: str):
         return mock_transcriber
 
-    import parley.sidecar.handlers as handlers_module
+    import stenopad.sidecar.handlers as handlers_module
 
     monkeypatch.setattr(handlers_module, "ParakeetTranscriber", mock_parakeet_init)
 
@@ -1080,8 +1080,8 @@ async def test_probe_models_all_present(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """probe_models returns a result for every PROBED_MODULES entry."""
-    from parley.models.messages import ProbeModelsRequest, ProbeModelsResult
-    from parley.sidecar import _probe
+    from stenopad.models.messages import ProbeModelsRequest, ProbeModelsResult
+    from stenopad.sidecar import _probe
 
     # Fake every import as a no-op success so we test the dispatch/handler
     # path independent of which ML libs are installed in this venv.
@@ -1110,8 +1110,8 @@ async def test_probe_models_reports_failures(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Failed imports surface with their error message and all_ok=False."""
-    from parley.models.messages import ProbeModelsRequest, ProbeModelsResult
-    from parley.sidecar import _probe
+    from stenopad.models.messages import ProbeModelsRequest, ProbeModelsResult
+    from stenopad.sidecar import _probe
 
     monkeypatch.setattr(
         _probe,
@@ -1160,8 +1160,8 @@ async def test_prefetch_model_success(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """prefetch_model stt_whisper triggers WhisperTranscriber._ensure_runtime."""
-    from parley.models.messages import PrefetchModelRequest, PrefetchModelResult
-    from parley.sidecar import _prefetch
+    from stenopad.models.messages import PrefetchModelRequest, PrefetchModelResult
+    from stenopad.sidecar import _prefetch
 
     calls: list[str] = []
 
@@ -1223,8 +1223,8 @@ async def test_prefetch_model_surfaces_underlying_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """When a backend's _ensure_* raises, ok=False and message has the real error."""
-    from parley.models.messages import PrefetchModelRequest, PrefetchModelResult
-    from parley.sidecar import _prefetch
+    from stenopad.models.messages import PrefetchModelRequest, PrefetchModelResult
+    from stenopad.sidecar import _prefetch
 
     class BrokenWhisper:
         def __init__(self, model_id: str) -> None:
@@ -1255,7 +1255,7 @@ async def test_transcribe_window_returns_words(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """transcribe_window with a real-ish wav path returns a transcribe_window_result."""
-    from parley.models.messages import (
+    from stenopad.models.messages import (
         TranscribeWindowRequest,
         TranscribeWindowResult,
     )
@@ -1272,7 +1272,7 @@ async def test_transcribe_window_returns_words(
 
     # Monkeypatch the transcriber. The handler reads w["text"] / w["start"]
     # / w["end"] from result["words"], so the fake must return dicts.
-    import parley.sidecar.handlers as handlers_module
+    import stenopad.sidecar.handlers as handlers_module
 
     class FakeWhisper:
         def __init__(self, model_id: str, vocab: list[str]) -> None:
@@ -1306,11 +1306,11 @@ async def test_ollama_list_models_passthrough(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """ollama_list_models calls the ollama_admin and emits ollama_list_models_response."""
-    from parley.models.messages import (
+    from stenopad.models.messages import (
         OllamaListModelsRequest,
         OllamaListModelsResponse,
     )
-    from parley.summarize import ollama_admin
+    from stenopad.summarize import ollama_admin
 
     async def fake_list_models(host: str):
         return [{"name": "qwen3.5:9b", "size": 0, "modified_at": "2026-01-01"}]
@@ -1332,12 +1332,12 @@ async def test_ollama_pull_emits_progress_then_complete(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """ollama_pull surfaces a progress stream followed by a complete event."""
-    from parley.models.messages import (
+    from stenopad.models.messages import (
         OllamaPullComplete,
         OllamaPullProgress,
         OllamaPullRequest,
     )
-    from parley.summarize import ollama_admin
+    from stenopad.summarize import ollama_admin
 
     async def fake_pull(model: str, host: str):
         for i, status in enumerate(("pulling manifest", "downloading", "verifying")):

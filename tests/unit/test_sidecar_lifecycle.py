@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from parley.sidecar.lifecycle import setup_signal_handlers
+from stenopad.sidecar.lifecycle import setup_signal_handlers
 
 
 @pytest.mark.asyncio

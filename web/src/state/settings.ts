@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { Settings } from '../types/settings';
 import { ipc } from '../lib/ipc';
 
-const STORAGE_KEY = 'parley.settings.v1';
+const STORAGE_KEY = 'stenopad.settings.v1';
 
 // Debounce map for per-key IPC calls
 const debounceTimers: Record<string, number> = {};
@@ -29,8 +29,8 @@ export const PYTHON_SETTINGS_KEYS = [
 ] as const;
 
 const DEFAULT_SETTINGS: Settings = {
-  storage_path: '~/Library/Application Support/Parley',
-  // Mirrors src/parley/config/settings.py — the shipped default is the
+  storage_path: '~/Library/Application Support/Stenopad',
+  // Mirrors src/stenopad/config/settings.py — the shipped default is the
   // OpenAI-compatible server, not Ollama.
   llm_backend: 'openai_compat',
   ollama_host: 'http://localhost:11434',

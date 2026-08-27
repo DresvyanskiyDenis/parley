@@ -14,9 +14,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from parley.models.messages import CreateMeetingRequest
-from parley.sidecar import handlers
-from parley.storage.db import Database
+from stenopad.models.messages import CreateMeetingRequest
+from stenopad.sidecar import handlers
+from stenopad.storage.db import Database
 
 FIXTURE = Path(__file__).parent.parent / "fixtures" / "speech_7s.wav"
 

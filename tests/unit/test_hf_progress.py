@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from parley.hf_progress import cached_bytes, hf_cache_root, pyannote_cache_root, watching
+from stenopad.hf_progress import cached_bytes, hf_cache_root, pyannote_cache_root, watching
 
 
 def _blob(root: Path, repo_id: str, name: str, size: int) -> None:

@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.sidecar.dispatcher import Dispatcher
-from parley.sidecar.jobs import JobManager
-from parley.sidecar.server import handle_client
-from parley.storage.db import Database
+from stenopad.audit.logger import AuditLogger
+from stenopad.sidecar.dispatcher import Dispatcher
+from stenopad.sidecar.jobs import JobManager
+from stenopad.sidecar.server import handle_client
+from stenopad.storage.db import Database
 
 
 @pytest.mark.asyncio

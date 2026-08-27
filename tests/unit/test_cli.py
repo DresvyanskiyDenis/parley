@@ -8,7 +8,7 @@ from unittest.mock import Mock
 import pytest
 from click.testing import CliRunner
 
-from parley.cli import init, main, sidecar, version
+from stenopad.cli import init, main, sidecar, version
 
 
 @pytest.mark.asyncio
@@ -17,7 +17,7 @@ async def test_main_help() -> None:
     runner = CliRunner()
     result = runner.invoke(main, ["--help"])
     assert result.exit_code == 0
-    assert "Parley" in result.output
+    assert "Stenopad" in result.output
     assert "version" in result.output
     assert "init" in result.output
     assert "sidecar" in result.output
@@ -29,12 +29,12 @@ async def test_version_command() -> None:
     runner = CliRunner()
     result = runner.invoke(version)
     assert result.exit_code == 0
-    assert "Parley" in result.output
+    assert "Stenopad" in result.output
 
 
 def test_init_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Init command creates DB and directory structure."""
-    root = tmp_path / "parley_test"
+    root = tmp_path / "stenopad_test"
     root.mkdir()
     mock_layout = {
         "root": root,
@@ -44,9 +44,9 @@ def test_init_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         "prompts": root / "prompts",
         "models": root / "models",
         "logs": root / "logs",
-        "db": root / "parley.sqlite",
+        "db": root / "stenopad.sqlite",
     }
-    monkeypatch.setattr("parley.cli.ensure_layout", Mock(return_value=mock_layout))
+    monkeypatch.setattr("stenopad.cli.ensure_layout", Mock(return_value=mock_layout))
 
     runner = CliRunner()
     result = runner.invoke(init)

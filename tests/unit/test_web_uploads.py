@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from parley.web import uploads
-from parley.web.uploads import (
+from stenopad.web import uploads
+from stenopad.web.uploads import (
     MAX_CHUNK_BYTES,
     TARGET_CHANNELS,
     TARGET_SAMPLE_RATE,

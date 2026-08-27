@@ -14,9 +14,9 @@ from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 
-from parley.stt.mlx_runner import run_mlx
-from parley.stt.parakeet import ParakeetTranscriber
-from parley.stt.whisper import WhisperTranscriber
+from stenopad.stt.mlx_runner import run_mlx
+from stenopad.stt.parakeet import ParakeetTranscriber
+from stenopad.stt.whisper import WhisperTranscriber
 
 
 @pytest.mark.asyncio

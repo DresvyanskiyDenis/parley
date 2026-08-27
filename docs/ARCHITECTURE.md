@@ -14,20 +14,20 @@
                                                 │
   Python process (uvicorn, 127.0.0.1)           │
   ┌─────────────────────────────────────────────▼──────────────┐
-  │  parley/web/app.py                                     │
-  │    ├─ WEB_COMMANDS ──→ AudioHelper ──→ parley-audio    │
+  │  stenopad/web/app.py                                     │
+  │    ├─ WEB_COMMANDS ──→ AudioHelper ──→ stenopad-audio    │
   │    │                    (Swift, Core Audio process tap)    │
   │    ├─ UploadManager ──→ ffmpeg ──→ 16 kHz stereo WAV       │
   │    └─ everything else ──→ Dispatcher ──→ handlers          │
   │                                            │               │
-  │  parley/  stt · diarization · ner · summarize · export │
+  │  stenopad/  stt · diarization · ner · summarize · export │
   │               storage (SQLite + FTS5) · templates · audit  │
   └────────────────────────────────────────────────────────────┘
 ```
 
 ## One protocol, two transports
 
-`src/parley/models/messages.py` defines the whole vocabulary as two
+`src/stenopad/models/messages.py` defines the whole vocabulary as two
 Pydantic discriminated unions: `IncomingMessage` (32 request types) and
 `OutgoingMessage` (36 response and event types). Both the legacy stdio sidecar
 and the web server validate against the same adapter, so a message that works
@@ -56,7 +56,7 @@ they were the Rust host's job: talking to the OS, not to the model stack.
 
 Two paths, chosen once per session by the `capture_mode` command.
 
-**Native (default).** Python spawns `native/parley-audio`, a Swift binary
+**Native (default).** Python spawns `native/stenopad-audio`, a Swift binary
 using Core Audio's process tap (`CATapDescription`, macOS 14.4+). It speaks
 JSON-lines over stdin/stdout: commands in (`start`, `pause`, `resume`, `stop`,
 `shutdown`), events out (`state`, `level`, `complete`, `error`). Events are
@@ -120,7 +120,7 @@ meeting id and the server derives the location; `/media` and
 
 `create_app`'s lifespan mirrors the sidecar's `main()`, in this order:
 
-1. `ensure_layout()` — create the storage tree (honours `PARLEY_DATA_DIR`).
+1. `ensure_layout()` — create the storage tree (honours `STENOPAD_DATA_DIR`).
 2. `get_settings().load_overrides_from_disk(...)` — hydrate before any handler
    runs. The SPA pushes its own copy on boot and wins on conflict.
 3. `Database.connect()` + `apply_schema()`.

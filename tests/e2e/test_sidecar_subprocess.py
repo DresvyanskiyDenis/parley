@@ -1,6 +1,6 @@
 """E2E test for sidecar server via subprocess + stdio IPC.
 
-Spawns the real `parley-sidecar --mock` subprocess, drives it via newline-JSON
+Spawns the real `stenopad-sidecar --mock` subprocess, drives it via newline-JSON
 over stdin/stdout, and verifies the full request-response flow including:
 - Ping/Pong
 - List/Get/Save/Delete templates
@@ -22,7 +22,7 @@ from typing import Any, cast
 
 import pytest
 
-from parley.models.messages import (
+from stenopad.models.messages import (
     GetTemplateRequest,
     ListModelsRequest,
     ListTemplatesRequest,
@@ -122,7 +122,7 @@ async def sidecar_client(
 ) -> AsyncGenerator[SubprocessClient, None]:
     """Spawn the sidecar subprocess in mock mode and return a client."""
     # Use sys.executable -m to invoke the module directly
-    cmd = [sys.executable, "-m", "parley.sidecar.server", "--mock", "--stdio"]
+    cmd = [sys.executable, "-m", "stenopad.sidecar.server", "--mock", "--stdio"]
     # Set cwd to repo root to ensure module discovery
     repo_root = Path(__file__).parent.parent.parent
     proc = await asyncio.create_subprocess_exec(
@@ -281,7 +281,7 @@ async def test_full_flow_with_audit(sidecar_client: SubprocessClient) -> None:
         pass  # No error event, proceed
 
     # 4. Query audit log
-    from parley.models.messages import AuditQueryRequest
+    from stenopad.models.messages import AuditQueryRequest
 
     await sidecar_client.send_request(AuditQueryRequest(job_id="audit-1", limit=100, offset=0))
     audit_resp = await sidecar_client.read_response()
@@ -292,7 +292,7 @@ async def test_full_flow_with_audit(sidecar_client: SubprocessClient) -> None:
 
 async def test_cancel_request(sidecar_client: SubprocessClient) -> None:
     """Send a cancel request for a nonexistent job."""
-    from parley.models.messages import CancelRequest
+    from stenopad.models.messages import CancelRequest
 
     await sidecar_client.send_request(CancelRequest(job_id="nonexistent-job"))
     resp = await sidecar_client.read_response()
@@ -302,7 +302,7 @@ async def test_cancel_request(sidecar_client: SubprocessClient) -> None:
 
 async def test_subprocess_exits_cleanly(mock_env: dict[str, str], tmp_path: Path) -> None:
     """Verify the subprocess exits cleanly on SIGTERM."""
-    cmd = [sys.executable, "-m", "parley.sidecar.server", "--mock", "--stdio"]
+    cmd = [sys.executable, "-m", "stenopad.sidecar.server", "--mock", "--stdio"]
     repo_root = Path(__file__).parent.parent.parent
     proc = await asyncio.create_subprocess_exec(
         *cmd,

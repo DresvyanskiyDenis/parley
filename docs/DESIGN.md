@@ -1,18 +1,20 @@
-# Parley — design system
+# Stenopad — design system
 
 The one document every UI change answers to. If a change cannot be justified
 from this file, it is decoration.
 
 ## The name
 
-**Parley.** A parley is a talk held between parties to reach an understanding —
-which is what a meeting is when it goes well, and what the minutes claim
-happened when it doesn't. Short, pronounceable in German and English, and it
+**Stenopad.** A steno pad is the reporter's notebook: narrow, ruled down the
+middle, made for shorthand taken at the speed of speech. That is the whole
+product in one object — it sits on the table, it keeps up, and what you leave
+with is the record. Spellable and pronounceable in German and English, and it
 survives being said out loud in a standup.
 
 It replaces "Schwätzle" and every trace of the old corporate visual identity:
 the brand yellow `#FFD000`, the house display/text faces, and the angular
-yellow left-accent motif.
+yellow left-accent motif. It also replaces "Parley", which named the
+conversation rather than the artefact — see ADR-0008.
 
 ## Design read
 

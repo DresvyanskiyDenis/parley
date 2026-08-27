@@ -9,19 +9,19 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_main_module_help() -> None:
-    """Running python -m parley --help works."""
+    """Running python -m stenopad --help works."""
     result = subprocess.run(
-        ["python", "-m", "parley", "--help"], capture_output=True, text=True, check=True
+        ["python", "-m", "stenopad", "--help"], capture_output=True, text=True, check=True
     )
     assert result.returncode == 0
-    assert "Parley" in result.stdout
+    assert "Stenopad" in result.stdout
 
 
 @pytest.mark.asyncio
 async def test_main_module_version() -> None:
-    """Running python -m parley version works."""
+    """Running python -m stenopad version works."""
     result = subprocess.run(
-        ["python", "-m", "parley", "version"], capture_output=True, text=True, check=True
+        ["python", "-m", "stenopad", "version"], capture_output=True, text=True, check=True
     )
     assert result.returncode == 0
-    assert "Parley" in result.stdout
+    assert "Stenopad" in result.stdout

@@ -369,7 +369,7 @@ export function OllamaModelPicker() {
       <div className="ollama-picker__intro">
         <h3 className="ollama-picker__heading">Get everything running locally</h3>
         <p className="ollama-picker__intro-text">
-          Parley ships with no model weights. Speech-to-text, diarization, anonymisation and the
+          Stenopad ships with no model weights. Speech-to-text, diarization, anonymisation and the
           summariser download once into your Hugging Face cache — either as each is first used, or
           all at once here.
         </p>

@@ -1,1 +1,1 @@
-"""End-to-end tests for the Parley sidecar server."""
+"""End-to-end tests for the Stenopad sidecar server."""

@@ -1,6 +1,6 @@
 """Test that get_settings() returns the live mutable singleton."""
 
-from parley.config.settings import get_settings
+from stenopad.config.settings import get_settings
 
 
 def test_get_settings_returns_live_singleton():

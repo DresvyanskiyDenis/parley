@@ -40,7 +40,7 @@ Against a live server on 127.0.0.1:8477 with an isolated data directory:
   `complete` event with `durationSec: 5.80`. The 371 KB WAV is on disk.
 - `GET /media` serves that WAV in full; `?path=/etc/passwd` → 403.
 
-With `PARLEY_AUDIO_BIN` pointed at nothing, on a second live server:
+With `STENOPAD_AUDIO_BIN` pointed at nothing, on a second live server:
 
 - `capture_mode` → `{mode: "browser", reason: "…does not point at a file"}`.
 - A 4 s Opus `.webm` uploaded in 16 KB chunks through `/api/upload/start`,
@@ -132,12 +132,12 @@ Carried over from the desktop build; the port did not change any of it.
 
 ## The bundle (2026-08-27)
 
-`make app` produces `dist/Parley.app` — 1.1 GB, one-dir, code and runtime
+`make app` produces `dist/Stenopad.app` — 1.1 GB, one-dir, code and runtime
 only. Verified against the built bundle, not the dev tree:
 
 | Check | Result |
 | --- | --- |
-| Boots and serves | `Parley is running at http://127.0.0.1:8499/?t=…` |
+| Boots and serves | `Stenopad is running at http://127.0.0.1:8499/?t=…` |
 | `probe_models` | `all_ok: true` — every ML dep survived freezing |
 | `transcribe` (Whisper large-v3-turbo) | 20 words, verbatim |
 | Own `llama-server` | spawned on 8899 when nothing answered the configured URL |
@@ -155,7 +155,9 @@ that did not build it. That is the next thing this needs.
 
 ## The rebrand and the redesign (2026-08-27)
 
-The app is now **Parley** — new name, new icon, no Liebherr house style. The UI
+The app is now **Stenopad** — new name, new icon, no Liebherr house style. (It
+shipped briefly as *Parley*; ADR-0008 records why that name did not survive.)
+The UI
 was rebuilt against `docs/DESIGN.md` rather than repainted: a permanent nav
 rail with no top bar, hairline-divided sections instead of cards, warm-neutral
 ink with one cobalt accent, mono for machine facts and a serif at 68ch for
@@ -184,7 +186,7 @@ was re-cut so all three levels are readable.
 **The rename orphaned the library.** `platformdirs` keys the data directory off
 the app name, so every existing install pointed at an empty folder — 53
 meetings present on disk and invisible. `adopt_legacy_library()` bridges it
-once, copies rather than moves, and never runs under `PARLEY_DATA_DIR`. See
+once, copies rather than moves, and never runs under `STENOPAD_DATA_DIR`. See
 `docs/adr/0007`.
 
 ## Next
@@ -197,7 +199,7 @@ once, copies rather than moves, and never runs under `PARLEY_DATA_DIR`. See
 2. `AuditTable.tsx` is dead code — nothing imports it but its own test, and
    `Audit.tsx` carries a duplicate inline table. Two tables to keep in visual
    sync, one of which nobody renders.
-3. Click Record in Chrome with `PARLEY_AUDIO_BIN` pointed at nothing —
+3. Click Record in Chrome with `STENOPAD_AUDIO_BIN` pointed at nothing —
    the only half of the browser path a machine cannot check.
 4. Decide whether the overlay pop-up is good enough or wants an in-page
    floating panel instead.

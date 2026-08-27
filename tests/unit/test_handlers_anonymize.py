@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.models.messages import AnonymizeRequest, Word
-from parley.ner.pipeline import AnonymizationResult
-from parley.sidecar.handlers import handle_anonymize
-from parley.sidecar.jobs import JobManager
-from parley.storage.db import Database
+from stenopad.audit.logger import AuditLogger
+from stenopad.models.messages import AnonymizeRequest, Word
+from stenopad.ner.pipeline import AnonymizationResult
+from stenopad.sidecar.handlers import handle_anonymize
+from stenopad.sidecar.jobs import JobManager
+from stenopad.storage.db import Database
 
 
 @pytest.mark.asyncio
@@ -59,14 +59,14 @@ async def test_anonymize_sets_flag_when_redaction_map_non_empty() -> None:
             redaction_map={"Alice Smith": "[Person A]"},
         )
 
-        with patch("parley.sidecar.handlers.AnonymizationPipeline") as MockPipeline:
+        with patch("stenopad.sidecar.handlers.AnonymizationPipeline") as MockPipeline:
             mock_pipeline_instance = MagicMock()
             mock_pipeline_instance.anonymize = AsyncMock(return_value=mock_result)
             MockPipeline.return_value = mock_pipeline_instance
 
             # Also mock GLiNERDetector and LLMVerifier to avoid loading models
-            with patch("parley.sidecar.handlers.GLiNERDetector"):
-                with patch("parley.sidecar.handlers.LLMVerifier"):
+            with patch("stenopad.sidecar.handlers.GLiNERDetector"):
+                with patch("stenopad.sidecar.handlers.LLMVerifier"):
                     await handle_anonymize(db, audit, request, fake_send, jobs)
 
         # Verify the response contains the redaction_map
@@ -143,12 +143,12 @@ async def test_anonymize_overwrites_raw_transcript_in_place() -> None:
             },
         )
 
-        with patch("parley.sidecar.handlers.AnonymizationPipeline") as MockPipeline:
+        with patch("stenopad.sidecar.handlers.AnonymizationPipeline") as MockPipeline:
             mock_pipeline_instance = MagicMock()
             mock_pipeline_instance.anonymize = AsyncMock(return_value=mock_result)
             MockPipeline.return_value = mock_pipeline_instance
-            with patch("parley.sidecar.handlers.GLiNERDetector"):
-                with patch("parley.sidecar.handlers.LLMVerifier"):
+            with patch("stenopad.sidecar.handlers.GLiNERDetector"):
+                with patch("stenopad.sidecar.handlers.LLMVerifier"):
                     await handle_anonymize(db, audit, request, fake_send, jobs)
 
         # The persisted transcript MUST now be the redacted text, not the raw —

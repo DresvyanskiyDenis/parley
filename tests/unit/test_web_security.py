@@ -6,7 +6,7 @@ every page that laptop's browser visits, so each defence is tested on its own.
 
 from __future__ import annotations
 
-from parley.web.security import OriginPolicy, mint_token
+from stenopad.web.security import OriginPolicy, mint_token
 
 PORT = 8477
 

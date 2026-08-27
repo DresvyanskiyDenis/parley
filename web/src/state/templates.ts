@@ -8,7 +8,7 @@ interface TemplatesState {
   loading: boolean;
   error: string | null;
   /** Populate from the backend (single source of truth — built-ins live in
-   *  src/parley/templates/defaults/*.md and are reconciled at sidecar
+   *  src/stenopad/templates/defaults/*.md and are reconciled at sidecar
    *  boot via reconcile_builtins()). */
   loadFromBackend: () => Promise<void>;
   selectTemplate: (id: string) => void;
@@ -20,7 +20,7 @@ interface TemplatesState {
 }
 
 // The store starts EMPTY. The Python sidecar is the single source of truth
-// for templates (built-ins live in src/parley/templates/defaults/*.md and
+// for templates (built-ins live in src/stenopad/templates/defaults/*.md and
 // are reconciled into the DB on boot). Views call loadFromBackend() on mount
 // to populate. Previously the store was seeded with a hardcoded
 // BUILTIN_TEMPLATES list (5 entries) that drifted out of sync with Python's

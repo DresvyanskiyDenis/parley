@@ -1,6 +1,6 @@
 # The port: Tauri desktop app → localhost web app
 
-The original lives at `~/MyProjects/Parley`. This document is the diff.
+The original lives at `~/MyProjects/Schwätzle`. This document is the diff.
 
 ## What the port actually was
 
@@ -26,14 +26,14 @@ a JSON protocol; the shell was the only part that had to change.
 | `convertFileSrc(path)` | `GET /media?path=…&t=…` with a traversal guard |
 | Second `WebviewWindow` for the overlay | `window.open` pop-up |
 | `getCurrentWindow().startDragging()` | gone — the browser moves its own window |
-| Rust `Command` spawning the Swift helper | `parley/web/audio.py` |
-| PyInstaller sidecar binary | the `parley-sidecar` console script in the venv |
+| Rust `Command` spawning the Swift helper | `stenopad/web/audio.py` |
+| PyInstaller sidecar binary | the `stenopad-sidecar` console script in the venv |
 
 ## Bugs found and fixed on the way
 
 Not port fallout — pre-existing defects the port exposed:
 
-- **`PARLEY_DATA_DIR` was never read.** The e2e fixture had been setting it
+- **`STENOPAD_DATA_DIR` was never read.** The e2e fixture had been setting it
   for a long time; `app_support_dir()` ignored it, so "isolated" subprocess
   tests wrote to the user's real library. Now honoured.
 - **A log line went to stdout in stdio mode.** `"loaded N persisted settings

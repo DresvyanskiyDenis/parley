@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from parley.audit import AuditLogger
-from parley.storage.db import Database
+from stenopad.audit import AuditLogger
+from stenopad.storage.db import Database
 
 
 @pytest.fixture

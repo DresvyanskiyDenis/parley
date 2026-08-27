@@ -1,5 +1,5 @@
-from parley.diarization.aligner import align_words_to_segments
-from parley.models.messages import DiarSegment, Word
+from stenopad.diarization.aligner import align_words_to_segments
+from stenopad.models.messages import DiarSegment, Word
 
 
 def test_longest_overlap_wins() -> None:

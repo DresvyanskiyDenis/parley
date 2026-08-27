@@ -3,7 +3,7 @@
 The corporate TLS proxy presents a chain rooted in a CA that certifi does not
 carry, so every HuggingFace call fails with "self-signed certificate in
 certificate chain". The shell fix is SSL_CERT_FILE pointing at the corporate
-bundle — but LaunchServices starts Parley.app with none of the shell's
+bundle — but LaunchServices starts Stenopad.app with none of the shell's
 environment, so the .app kept failing while the same code in a terminal worked.
 """
 
@@ -13,7 +13,7 @@ import os
 
 import pytest
 
-from parley.tls import configure_tls
+from stenopad.tls import configure_tls
 
 BUNDLE_TEXT = "certificates go here"
 BUNDLE_NAME = "allCAbundle.pem"
@@ -21,7 +21,7 @@ BUNDLE_NAME = "allCAbundle.pem"
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
-    for var in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "PARLEY_CA_BUNDLE"):
+    for var in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "STENOPAD_CA_BUNDLE"):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -64,7 +64,7 @@ def test_an_explicit_override_wins(tmp_path, monkeypatch):
     default = tmp_path / ".ssl" / BUNDLE_NAME
     default.parent.mkdir(parents=True)
     default.write_text(BUNDLE_TEXT)
-    monkeypatch.setenv("PARLEY_CA_BUNDLE", str(ca))
+    monkeypatch.setenv("STENOPAD_CA_BUNDLE", str(ca))
     monkeypatch.setenv("HOME", str(tmp_path))
 
     assert configure_tls() == ca

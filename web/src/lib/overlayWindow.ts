@@ -13,7 +13,7 @@
 
 import { sessionToken } from './transport';
 
-const OVERLAY_NAME = 'parley-live-overlay';
+const OVERLAY_NAME = 'stenopad-live-overlay';
 const FEATURES = 'popup=yes,width=480,height=360,menubar=no,toolbar=no,location=no,status=no';
 
 let overlay: Window | null = null;

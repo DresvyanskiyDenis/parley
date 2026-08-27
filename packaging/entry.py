@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import multiprocessing
 
-from parley.web.launcher import main
+from stenopad.web.launcher import main
 
 if __name__ == "__main__":
     # uvicorn's reloader and any worker pool re-execute the interpreter; in a

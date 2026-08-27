@@ -46,7 +46,7 @@ describe('settings store', () => {
       const { updateSetting } = useSettings.getState();
       updateSetting('default_small_model', 'qwen2.5:7b');
 
-      const stored = localStorage.getItem('parley.settings.v1');
+      const stored = localStorage.getItem('stenopad.settings.v1');
       expect(stored).toBeDefined();
       const parsed = JSON.parse(stored!);
       expect(parsed.default_small_model).toBe('qwen2.5:7b');

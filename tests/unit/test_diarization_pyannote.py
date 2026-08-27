@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from parley.diarization.pyannote import (
+from stenopad.diarization.pyannote import (
     PyannoteDiarizer,
 )
 

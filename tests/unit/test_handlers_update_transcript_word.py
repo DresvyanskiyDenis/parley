@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.models.messages import UpdateTranscriptWordRequest
-from parley.sidecar.handlers import handle_update_transcript_word
-from parley.sidecar.jobs import JobManager
-from parley.storage.db import Database
+from stenopad.audit.logger import AuditLogger
+from stenopad.models.messages import UpdateTranscriptWordRequest
+from stenopad.sidecar.handlers import handle_update_transcript_word
+from stenopad.sidecar.jobs import JobManager
+from stenopad.storage.db import Database
 
 _WORDS = [
     {"text": "Alice", "start": 0.0, "end": 0.5},

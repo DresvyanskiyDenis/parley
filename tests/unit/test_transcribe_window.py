@@ -12,15 +12,15 @@ from typing import Any
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.models.messages import (
+from stenopad.audit.logger import AuditLogger
+from stenopad.models.messages import (
     OutgoingMessage,
     TranscribeWindowRequest,
     TranscribeWindowResult,
 )
-from parley.sidecar import handlers
-from parley.sidecar.jobs import JobManager
-from parley.storage.db import Database
+from stenopad.sidecar import handlers
+from stenopad.sidecar.jobs import JobManager
+from stenopad.storage.db import Database
 
 
 @pytest.fixture

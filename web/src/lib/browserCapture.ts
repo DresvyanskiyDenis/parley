@@ -25,7 +25,7 @@ interface StartResult {
 }
 
 async function post<T>(path: string, body?: BodyInit, contentType?: string): Promise<T> {
-  const headers: Record<string, string> = { 'x-parley-token': sessionToken() };
+  const headers: Record<string, string> = { 'x-stenopad-token': sessionToken() };
   if (contentType) headers['content-type'] = contentType;
   const response = await fetch(path, { method: 'POST', headers, body });
   if (!response.ok) {

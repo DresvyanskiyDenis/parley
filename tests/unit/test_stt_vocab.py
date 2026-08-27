@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-from parley.stt.vocab import _looks_like_name, build_initial_prompt
+from stenopad.stt.vocab import _looks_like_name, build_initial_prompt
 
 
 class TestBuildInitialPrompt:

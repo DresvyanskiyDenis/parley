@@ -1,7 +1,7 @@
 [project]
-name = "parley"
+name = "stenopad"
 version = "0.2.0"
-description = "Parley — fully-local meeting recorder, transcriber and minute-taker. Runs as a local web app in the browser."
+description = "Stenopad — fully-local meeting recorder, transcriber and minute-taker. Runs as a local web app in the browser."
 readme = "README.md"
 authors = [
     { name = "Denis Dresvyanskiy", email = "dresvyanskiydenis@gmail.com" }
@@ -63,9 +63,9 @@ ml = [
 ]
 
 [project.scripts]
-parley = "parley.cli:main"
-parley-sidecar = "parley.sidecar.server:main"
-parley-web = "parley.web.launcher:main"
+stenopad = "stenopad.cli:main"
+stenopad-sidecar = "stenopad.sidecar.server:main"
+stenopad-web = "stenopad.web.launcher:main"
 
 [dependency-groups]
 dev = [
@@ -96,7 +96,7 @@ target-version = "py312"
 # *before* pyannote / huggingface_hub get imported (they capture env vars and
 # SSL contexts at import time). This unavoidably puts module-level code above
 # imports — exactly what E402 forbids.
-"src/parley/sidecar/server.py" = ["E402"]
+"src/stenopad/sidecar/server.py" = ["E402"]
 
 [tool.black]
 line-length = 100

@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 
-from parley.stt.chunker import ChunkPlan, StateFile
+from stenopad.stt.chunker import ChunkPlan, StateFile
 
 
 class TestChunkPlan:

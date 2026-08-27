@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from parley.storage.db import Database
+from stenopad.storage.db import Database
 
 
 @pytest.fixture

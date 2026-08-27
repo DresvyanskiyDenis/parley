@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from parley.ner.llm_ner import LLMVerifier
-from parley.summarize.backend import GenerateParams
-from parley.summarize.mock import MockBackend
+from stenopad.ner.llm_ner import LLMVerifier
+from stenopad.summarize.backend import GenerateParams
+from stenopad.summarize.mock import MockBackend
 
 
 class FakeBackend(MockBackend):

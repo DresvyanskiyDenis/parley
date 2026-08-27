@@ -10,7 +10,7 @@
  *                         stay in sync the way two WebviewWindows used to.
  *
  * The wire format is the sidecar's own protocol: what goes out is an
- * `IncomingMessage` from `parley/models/messages.py`, what comes back is
+ * `IncomingMessage` from `stenopad/models/messages.py`, what comes back is
  * an `OutgoingMessage`. Requests are correlated by `job_id`.
  */
 
@@ -18,7 +18,7 @@ import type { MlErrorEvent, MlProgressEvent, MlTokenEvent } from '../types/ipc-e
 
 export type Unlisten = () => void;
 
-const TOKEN_STORAGE_KEY = 'parley.session-token';
+const TOKEN_STORAGE_KEY = 'stenopad.session-token';
 
 /** Responses that report progress and are followed by a terminal message. */
 const STREAMING_TYPES = new Set([

@@ -18,7 +18,7 @@ meeting client is invisible to it.
 
 ## Decision
 
-Hybrid. Python spawns the existing `parley-audio` binary as the default
+Hybrid. Python spawns the existing `stenopad-audio` binary as the default
 path. When the binary is absent, the SPA records in the browser with
 `getUserMedia` + best-effort `getDisplayMedia`, uploads the chunks, and the
 server transcodes to the same WAV format.

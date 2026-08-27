@@ -7,17 +7,17 @@ from typing import Any
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.models.messages import (
+from stenopad.audit.logger import AuditLogger
+from stenopad.models.messages import (
     AlignComplete,
     AlignRequest,
     DiarSegment,
     OutgoingMessage,
     Word,
 )
-from parley.sidecar.handlers import handle_align
-from parley.sidecar.jobs import JobManager
-from parley.storage.db import Database
+from stenopad.sidecar.handlers import handle_align
+from stenopad.sidecar.jobs import JobManager
+from stenopad.storage.db import Database
 
 
 class _Collector:

@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from parley.summarize.backend import GenerateParams
-from parley.summarize.mlx_lm import MLXLMBackend, SummarizerError, SummarizerModelMissing
+from stenopad.summarize.backend import GenerateParams
+from stenopad.summarize.mlx_lm import MLXLMBackend, SummarizerError, SummarizerModelMissing
 
 
 class _BlockMlxLmFinder:

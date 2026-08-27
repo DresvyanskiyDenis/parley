@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-/** Where `parley-web` serves from; override when it picks another port. */
-var BACKEND = process.env.PARLEY_BACKEND || 'http://127.0.0.1:8477';
+/** Where `stenopad-web` serves from; override when it picks another port. */
+var BACKEND = process.env.STENOPAD_BACKEND || 'http://127.0.0.1:8477';
 export default defineConfig({
     plugins: [react(), tailwindcss()],
     clearScreen: false,

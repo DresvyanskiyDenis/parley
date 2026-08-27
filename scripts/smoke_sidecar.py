@@ -137,7 +137,7 @@ def main() -> int:
 
     # /tmp matches what Tauri's Rust client passes — using TMPDIR would mask
     # any path-handling difference between dev and bundled execution.
-    sock_path = f"/tmp/parley-smoke-{os.getpid()}-{uuid.uuid4().hex}.sock"
+    sock_path = f"/tmp/stenopad-smoke-{os.getpid()}-{uuid.uuid4().hex}.sock"
     Path(sock_path).unlink(missing_ok=True)
 
     proc = subprocess.Popen(

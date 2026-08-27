@@ -20,8 +20,8 @@ import os
 
 import pytest
 
-from parley.summarize.backend import GenerateParams
-from parley.summarize.ollama import OllamaBackend
+from stenopad.summarize.backend import GenerateParams
+from stenopad.summarize.ollama import OllamaBackend
 
 OLLAMA_TEST_MODEL = os.environ.get("OLLAMA_TEST_MODEL")
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")

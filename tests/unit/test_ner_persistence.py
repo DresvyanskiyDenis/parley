@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from parley.models.messages import Word
-from parley.ner.persistence import AnonymizationViolation, save_anonymized_transcript
+from stenopad.models.messages import Word
+from stenopad.ner.persistence import AnonymizationViolation, save_anonymized_transcript
 
 
 class FakeDatabase:

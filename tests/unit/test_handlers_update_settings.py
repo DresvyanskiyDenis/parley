@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.config.settings import get_settings
-from parley.models.messages import OutgoingMessage, UpdateSettingsRequest
-from parley.sidecar.handlers import handle_update_settings
-from parley.sidecar.jobs import JobManager
-from parley.storage.db import Database
+from stenopad.audit.logger import AuditLogger
+from stenopad.config.settings import get_settings
+from stenopad.models.messages import OutgoingMessage, UpdateSettingsRequest
+from stenopad.sidecar.handlers import handle_update_settings
+from stenopad.sidecar.jobs import JobManager
+from stenopad.storage.db import Database
 
 
 @pytest.mark.asyncio
@@ -44,7 +44,7 @@ async def test_handle_update_settings_round_trip(
     # Redirect persisted settings to tmp_path so the handler's save-on-update
     # side effect can't pollute the user's real ~/Library/Application Support.
     monkeypatch.setattr(
-        "parley.config.settings.persisted_settings_path",
+        "stenopad.config.settings.persisted_settings_path",
         lambda: tmp_path / "settings.json",
     )
     audit = AuditLogger(tmp_db)

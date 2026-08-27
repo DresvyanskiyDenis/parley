@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from parley.audit.logger import AuditLogger
-from parley.storage.db import Database
+from stenopad.audit.logger import AuditLogger
+from stenopad.storage.db import Database
 
 
 @pytest.mark.asyncio

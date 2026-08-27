@@ -12,7 +12,7 @@ import logging
 
 import pytest
 
-from parley.logging_setup import configure_logging
+from stenopad.logging_setup import configure_logging
 
 
 @pytest.fixture(autouse=True)
@@ -28,10 +28,10 @@ def _detach_handlers():
 
 
 def test_writes_a_log_file_under_the_app_logs_directory(tmp_path, monkeypatch):
-    monkeypatch.setenv("PARLEY_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("STENOPAD_DATA_DIR", str(tmp_path))
     path = configure_logging()
 
-    logging.getLogger("parley.test").warning("something went wrong")
+    logging.getLogger("stenopad.test").warning("something went wrong")
     for handler in logging.getLogger().handlers:
         handler.flush()
 
@@ -40,13 +40,13 @@ def test_writes_a_log_file_under_the_app_logs_directory(tmp_path, monkeypatch):
 
 
 def test_records_the_traceback_not_just_the_message(tmp_path, monkeypatch):
-    monkeypatch.setenv("PARLEY_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("STENOPAD_DATA_DIR", str(tmp_path))
     path = configure_logging()
 
     try:
         raise RuntimeError("the real cause")
     except RuntimeError:
-        logging.getLogger("parley.test").warning("load failed", exc_info=True)
+        logging.getLogger("stenopad.test").warning("load failed", exc_info=True)
     for handler in logging.getLogger().handlers:
         handler.flush()
 
@@ -58,11 +58,11 @@ def test_records_the_traceback_not_just_the_message(tmp_path, monkeypatch):
 def test_is_idempotent(tmp_path, monkeypatch):
     """Called from both the launcher and the sidecar entry point — a second
     call must not double every line."""
-    monkeypatch.setenv("PARLEY_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("STENOPAD_DATA_DIR", str(tmp_path))
     configure_logging()
     path = configure_logging()
 
-    logging.getLogger("parley.test").warning("once")
+    logging.getLogger("stenopad.test").warning("once")
     for handler in logging.getLogger().handlers:
         handler.flush()
 

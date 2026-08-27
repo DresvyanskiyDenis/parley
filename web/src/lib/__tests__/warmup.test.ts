@@ -15,7 +15,7 @@ import { plannedWarmupKinds, startWarmup, useWarmup, resetWarmupGuard } from '..
 import { useSettings } from '../../state/settings';
 
 const baseSettings = {
-  storage_path: '~/Library/Application Support/Parley',
+  storage_path: '~/Library/Application Support/Stenopad',
   llm_backend: 'ollama' as const,
   ollama_host: 'http://localhost:11434',
   openai_base_url: 'http://127.0.0.1:8888/v1',

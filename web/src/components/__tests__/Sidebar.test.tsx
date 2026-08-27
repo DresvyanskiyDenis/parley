@@ -39,7 +39,7 @@ describe('Sidebar', () => {
 
   it('renders the wordmark', () => {
     render(<Sidebar />);
-    expect(screen.getByText('Parley')).toBeInTheDocument();
+    expect(screen.getByText('Stenopad')).toBeInTheDocument();
   });
 
   it('renders all five nav links', () => {

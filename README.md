@@ -1,15 +1,14 @@
-# Parley
+# Stenopad
 
-> *A parley is a talk held between parties to reach an understanding* — which
-> is what a meeting is when it goes well, and what the minutes claim happened
-> when it doesn't.
+> *A steno pad is the reporter's notebook — narrow, ruled down the middle,
+> made for shorthand taken at the speed of speech.*
 
 A fully-local meeting recorder, transcriber and minute-taker that runs in your browser.
 
 Records your microphone **and** whatever your Mac is playing (Teams, Zoom, Meet, in-person), transcribes it with a local speech model, and writes meeting minutes with a local LLM. **Nothing leaves your machine.**
 
 ```bash
-uv run parley-web
+uv run stenopad-web
 ```
 
 A tab opens at `http://127.0.0.1:8477`. That is the entire installation.
@@ -24,14 +23,14 @@ bundle, the DMG, the code-signing and the Gatekeeper dance are gone.
 |---|---|---|
 | Shell | Tauri 2 + Rust (2 097 LOC) | FastAPI (909 LOC) |
 | Frontend ↔ backend | Tauri `invoke` + 32 contract tests | one WebSocket, same JSON protocol |
-| Install | build → sign → notarise → DMG → drag → `xattr -dr` | `uv run parley-web`, or `make app` for a 1.0 GB `.app` |
+| Install | build → sign → notarise → DMG → drag → `xattr -dr` | `uv run stenopad-web`, or `make app` for a 1.0 GB `.app` |
 | Update | rebuild + redistribute a 385 MB DMG | `git pull` |
 
 ## Audio capture
 
 Two paths, because browsers cannot tap another application's audio:
 
-1. **Native helper (default).** `native/parley-audio` — a 288 KB Swift
+1. **Native helper (default).** `native/stenopad-audio` — a 288 KB Swift
    binary using the Core Audio process-tap API (macOS 14.4+). Captures the
    microphone on the left channel and system audio on the right, with no
    picker dialog, including the Teams **desktop** app. The Python server

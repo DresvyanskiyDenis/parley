@@ -6,12 +6,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from parley.models.messages import (
+from stenopad.models.messages import (
     PrefetchModelProgress,
     PrefetchModelRequest,
     PrefetchModelResult,
 )
-from parley.sidecar._prefetch import handle_prefetch_model
+from stenopad.sidecar._prefetch import handle_prefetch_model
 
 
 @pytest.fixture
@@ -44,7 +44,7 @@ async def test_prefetch_whisper_emits_progress(mock_db, mock_audit, mock_jobs, m
     request = PrefetchModelRequest(request_id="test-req-1", job_id="test-job-1", kind="stt_whisper")
 
     # Mock WhisperTranscriber._ensure_runtime to call on_progress
-    with patch("parley.sidecar._prefetch.WhisperTranscriber") as MockWhisper:
+    with patch("stenopad.sidecar._prefetch.WhisperTranscriber") as MockWhisper:
         mock_instance = MockWhisper.return_value
 
         async def fake_ensure_runtime(on_progress=None):
@@ -82,7 +82,7 @@ async def test_prefetch_parakeet_emits_progress(mock_db, mock_audit, mock_jobs, 
         request_id="test-req-2", job_id="test-job-2", kind="stt_parakeet"
     )
 
-    with patch("parley.sidecar._prefetch.ParakeetTranscriber") as MockParakeet:
+    with patch("stenopad.sidecar._prefetch.ParakeetTranscriber") as MockParakeet:
         mock_instance = MockParakeet.return_value
 
         async def fake_ensure_model(on_progress=None):
@@ -108,7 +108,7 @@ async def test_prefetch_diarization_emits_progress(mock_db, mock_audit, mock_job
     """Test that prefetch emits starting, loaded, done events for diarization."""
     request = PrefetchModelRequest(request_id="test-req-3", job_id="test-job-3", kind="diarization")
 
-    with patch("parley.sidecar._prefetch.PyannoteDiarizer") as MockPyannote:
+    with patch("stenopad.sidecar._prefetch.PyannoteDiarizer") as MockPyannote:
         mock_instance = MockPyannote.return_value
 
         async def fake_ensure_pipeline(on_progress=None):
@@ -134,7 +134,7 @@ async def test_prefetch_ner_emits_progress(mock_db, mock_audit, mock_jobs, mock_
     """Test that prefetch emits starting, loaded, done events for NER."""
     request = PrefetchModelRequest(request_id="test-req-4", job_id="test-job-4", kind="ner")
 
-    with patch("parley.sidecar._prefetch.GLiNERDetector") as MockGLiNER:
+    with patch("stenopad.sidecar._prefetch.GLiNERDetector") as MockGLiNER:
         mock_instance = MockGLiNER.return_value
 
         async def fake_ensure_runtime(on_progress=None):
@@ -160,7 +160,7 @@ async def test_prefetch_error_still_emits_done(mock_db, mock_audit, mock_jobs, m
     """Test that if prefetch fails, we still emit done status."""
     request = PrefetchModelRequest(request_id="test-req-5", job_id="test-job-5", kind="stt_whisper")
 
-    with patch("parley.sidecar._prefetch.WhisperTranscriber") as MockWhisper:
+    with patch("stenopad.sidecar._prefetch.WhisperTranscriber") as MockWhisper:
         mock_instance = MockWhisper.return_value
 
         async def fake_ensure_runtime(on_progress=None):

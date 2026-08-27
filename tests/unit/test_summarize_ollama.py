@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 
-from parley.summarize.backend import GenerateParams
-from parley.summarize.ollama import OllamaBackend, SummarizerError, SummarizerModelMissing
+from stenopad.summarize.backend import GenerateParams
+from stenopad.summarize.ollama import OllamaBackend, SummarizerError, SummarizerModelMissing
 
 
 class MockTransport(httpx.AsyncBaseTransport):

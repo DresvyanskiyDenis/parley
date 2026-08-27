@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from parley.summarize import GenerateParams, MockBackend, OllamaBackend, get_backend
+from stenopad.summarize import GenerateParams, MockBackend, OllamaBackend, get_backend
 
 
 @pytest.mark.asyncio

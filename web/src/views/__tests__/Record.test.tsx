@@ -65,7 +65,7 @@ describe('Record view', () => {
     });
     useSettings.setState({
       settings: {
-        storage_path: '~/Library/Application Support/Parley',
+        storage_path: '~/Library/Application Support/Stenopad',
         llm_backend: 'ollama',
         ollama_host: 'http://localhost:11434',
         openai_base_url: 'http://127.0.0.1:8888/v1',

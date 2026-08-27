@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from parley.bundle import resource_root
-from parley.llm import server as llm_server
-from parley.llm.server import (
+from stenopad.bundle import resource_root
+from stenopad.llm import server as llm_server
+from stenopad.llm.server import (
     LlamaServer,
     LlamaServerError,
     active_base_url,
@@ -21,18 +21,18 @@ from parley.llm.server import (
 def test_resolve_binary_honours_override(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake = tmp_path / "llama-server"
     fake.write_text("")
-    monkeypatch.setenv("PARLEY_LLAMA_BIN", str(fake))
+    monkeypatch.setenv("STENOPAD_LLAMA_BIN", str(fake))
     assert resolve_llama_binary() == fake
 
 
 def test_resolve_binary_rejects_a_missing_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("PARLEY_LLAMA_BIN", "/nope/llama-server")
+    monkeypatch.setenv("STENOPAD_LLAMA_BIN", "/nope/llama-server")
     with pytest.raises(LlamaServerError, match="does not point at a file"):
         resolve_llama_binary()
 
 
 def test_resolve_binary_prefers_the_bundled_copy(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("PARLEY_LLAMA_BIN", raising=False)
+    monkeypatch.delenv("STENOPAD_LLAMA_BIN", raising=False)
     bundled = resource_root() / "native" / "llama.cpp" / "llama-server"
     if not bundled.is_file():
         pytest.skip("no llama-server shipped in native/")
@@ -87,7 +87,7 @@ async def test_a_missing_gguf_degrades_instead_of_raising(
     fake = tmp_path / "llama-server"
     fake.write_text("")
     monkeypatch.setattr(llm_server, "_answers", answers)
-    monkeypatch.setenv("PARLEY_LLAMA_BIN", str(fake))
+    monkeypatch.setenv("STENOPAD_LLAMA_BIN", str(fake))
 
     def missing(repo_id: str, filename: str) -> Path:
         raise LlamaServerError("not in the HuggingFace cache")
@@ -103,4 +103,4 @@ async def test_a_missing_gguf_degrades_instead_of_raising(
     status = await supervisor.start()
     assert status.source == "unavailable"
     assert "HuggingFace cache" in status.detail
-    assert os.environ["PARLEY_LLAMA_BIN"] == str(fake)
+    assert os.environ["STENOPAD_LLAMA_BIN"] == str(fake)

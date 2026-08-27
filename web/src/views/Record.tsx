@@ -278,7 +278,7 @@ export default function Record() {
             {error.hint && <p className="pipeline-error pipeline-error--muted">{error.hint}</p>}
             {error.code === 'PERMISSION_DENIED' && (
               <p className="pipeline-error pipeline-error--muted">
-                After granting permission, fully quit Parley (⌘Q) and reopen it.
+                After granting permission, fully quit Stenopad (⌘Q) and reopen it.
               </p>
             )}
           </div>

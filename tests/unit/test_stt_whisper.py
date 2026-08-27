@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from parley.stt.whisper import (
+from stenopad.stt.whisper import (
     TranscriptionError,
     WhisperTranscriber,
 )

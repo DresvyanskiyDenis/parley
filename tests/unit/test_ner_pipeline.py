@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from parley.models.messages import Word
-from parley.ner import AnonymizationPipeline
-from parley.ner.gliner import Entity, GLiNERDetector
-from parley.ner.llm_ner import LLMVerifier
+from stenopad.models.messages import Word
+from stenopad.ner import AnonymizationPipeline
+from stenopad.ner.gliner import Entity, GLiNERDetector
+from stenopad.ner.llm_ner import LLMVerifier
 
 
 class FakeGLiNERDetector(GLiNERDetector):
@@ -145,7 +145,7 @@ async def test_pipeline_empty_text():
 
 
 # --- Regression coverage for the adjacent-placeholder-collapse logic ---
-# Inline loop at src/parley/ner/pipeline.py:97-119. Replaced the removed
+# Inline loop at src/stenopad/ner/pipeline.py:97-119. Replaced the removed
 # `_collapse_adjacent_dupes` helper after the multi-word redaction fix
 # (problems.md #20, HANDOFF §5.11). Without these tests, a future refactor
 # could re-break either the "collapse multi-word placeholder spans" or the

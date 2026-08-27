@@ -16,7 +16,7 @@ from typing import Any
 
 import pytest
 
-from parley.web.audio import AudioHelper, AudioHelperError, list_input_devices, resolve_binary
+from stenopad.web.audio import AudioHelper, AudioHelperError, list_input_devices, resolve_binary
 
 # Echoes every command back as an event, so the test can assert on what the
 # driver actually wrote, and exits when told to shut down.
@@ -72,7 +72,7 @@ class Sink:
 
 def test_override_wins(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     helper = write_helper(tmp_path, FAKE_HELPER)
-    monkeypatch.setenv("PARLEY_AUDIO_BIN", str(helper))
+    monkeypatch.setenv("STENOPAD_AUDIO_BIN", str(helper))
     assert resolve_binary() == helper
 
 
@@ -80,15 +80,15 @@ def test_override_pointing_at_nothing_fails_loudly(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Silently falling back would hide a typo until the first recording.
-    monkeypatch.setenv("PARLEY_AUDIO_BIN", str(tmp_path / "missing"))
+    monkeypatch.setenv("STENOPAD_AUDIO_BIN", str(tmp_path / "missing"))
     with pytest.raises(AudioHelperError, match="does not point at a file"):
         resolve_binary()
 
 
 def test_repo_copy_is_found_without_an_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("PARLEY_AUDIO_BIN", raising=False)
+    monkeypatch.delenv("STENOPAD_AUDIO_BIN", raising=False)
     resolved = resolve_binary()
-    assert resolved.name == "parley-audio-aarch64-apple-darwin"
+    assert resolved.name == "stenopad-audio-aarch64-apple-darwin"
     assert os.access(resolved, os.X_OK)
 
 

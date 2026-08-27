@@ -52,8 +52,8 @@ import sidecar_ctl  # noqa: E402  (path injected above)
 FIXTURE_WAV = REPO_ROOT / "tests" / "fixtures" / "speech_7s.wav"
 
 # The web build drops PyInstaller: the sidecar is the console script installed
-# into this repo's venv by `uv sync`. Override with PARLEY_SIDECAR_BIN.
-SIDECAR_BIN = REPO_ROOT / ".venv" / "bin" / "parley-sidecar"
+# into this repo's venv by `uv sync`. Override with STENOPAD_SIDECAR_BIN.
+SIDECAR_BIN = REPO_ROOT / ".venv" / "bin" / "stenopad-sidecar"
 
 # Timeouts (seconds). Parakeet warm transcription on the 1 s fixture is ~5–15 s,
 # cold first-load is slower; 90 s gives generous headroom without papering over
@@ -73,13 +73,13 @@ def assert_true(cond: bool, msg: str) -> None:
 
 
 def resolve_binary() -> Path:
-    override = os.environ.get("PARLEY_SIDECAR_BIN")
+    override = os.environ.get("STENOPAD_SIDECAR_BIN")
     candidate = Path(override) if override else SIDECAR_BIN
     if candidate.exists() and os.access(candidate, os.X_OK):
         return candidate
     raise SystemExit(
         f"Sidecar not found at {candidate}. Run `uv sync` first, or point "
-        "PARLEY_SIDECAR_BIN at an installed parley-sidecar."
+        "STENOPAD_SIDECAR_BIN at an installed stenopad-sidecar."
     )
 
 
@@ -91,10 +91,10 @@ def setup_isolated_home() -> Path:
     `PYANNOTE_CACHE` so the real model cache is reused (otherwise every run
     would re-download multi-GB weights into the throwaway HOME).
     """
-    tmp_home = Path(tempfile.gettempdir()) / f"parley-e2e-home-{os.getpid()}"
+    tmp_home = Path(tempfile.gettempdir()) / f"stenopad-e2e-home-{os.getpid()}"
     if tmp_home.exists():
         shutil.rmtree(tmp_home, ignore_errors=True)
-    (tmp_home / "Library" / "Application Support" / "Parley").mkdir(parents=True, exist_ok=True)
+    (tmp_home / "Library" / "Application Support" / "Stenopad").mkdir(parents=True, exist_ok=True)
 
     real_home = Path.home()
     # Default HF cache location if the user hasn't overridden it.

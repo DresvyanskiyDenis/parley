@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from parley.ner.gliner import Entity, GLiNERDetector, GLiNERMissingError
+from stenopad.ner.gliner import Entity, GLiNERDetector, GLiNERMissingError
 
 
 @pytest.fixture

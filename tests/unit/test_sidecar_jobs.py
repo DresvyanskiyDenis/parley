@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from parley.sidecar.jobs import JobManager
+from stenopad.sidecar.jobs import JobManager
 
 
 @pytest.mark.asyncio

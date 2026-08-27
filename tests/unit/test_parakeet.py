@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import pytest
 
-from parley.stt.parakeet import (
+from stenopad.stt.parakeet import (
     ParakeetModelMissingError,
     ParakeetTranscriber,
     ParakeetTranscriptionError,
@@ -62,7 +62,7 @@ async def test_transcribe_file_success(tmp_path: Path, mock_parakeet_module: Any
     ]
     mock_result = mock_parakeet_module.make_result(tokens, "Hello world")
 
-    with patch("parley.stt.parakeet.run_mlx") as mock_to_thread:
+    with patch("stenopad.stt.parakeet.run_mlx") as mock_to_thread:
         # First call loads the module, second loads the model, third transcribes
         mock_to_thread.side_effect = [
             mock_parakeet_module,  # __import__
@@ -94,7 +94,7 @@ async def test_transcribe_file_not_found():
 @pytest.mark.asyncio
 async def test_transcribe_file_model_missing():
     """Test transcription when parakeet_mlx is not installed."""
-    with patch("parley.stt.parakeet.run_mlx") as mock_to_thread:
+    with patch("stenopad.stt.parakeet.run_mlx") as mock_to_thread:
         mock_to_thread.side_effect = ImportError("No module named 'parakeet_mlx'")
 
         transcriber = ParakeetTranscriber()
@@ -108,7 +108,7 @@ async def test_transcribe_file_error(tmp_path: Path, mock_parakeet_module: Any):
     audio_file = tmp_path / "test.wav"
     audio_file.write_text("fake audio")
 
-    with patch("parley.stt.parakeet.run_mlx") as mock_to_thread:
+    with patch("stenopad.stt.parakeet.run_mlx") as mock_to_thread:
         mock_to_thread.side_effect = [
             mock_parakeet_module,  # __import__
             mock_parakeet_module.from_pretrained("test-model"),  # from_pretrained

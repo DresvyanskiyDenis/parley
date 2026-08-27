@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from parley.models.messages import ModelInstalledRequest, ModelInstalledResult
-from parley.sidecar.handlers import handle_model_installed
+from stenopad.models.messages import ModelInstalledRequest, ModelInstalledResult
+from stenopad.sidecar.handlers import handle_model_installed
 
 
 @pytest.fixture
@@ -157,8 +157,8 @@ async def test_mlx_lm_model_id_resolved_from_default_small_model(tmp_path: Path)
     os.environ["HF_HUB_CACHE"] = str(empty_cache)
     try:
         # The handler re-imports get_settings locally, so patch the source
-        # module (parley.config.settings), not the handlers namespace.
-        with patch("parley.config.settings.get_settings") as mock_settings:
+        # module (stenopad.config.settings), not the handlers namespace.
+        with patch("stenopad.config.settings.get_settings") as mock_settings:
             mock_settings.return_value.default_small_model = (
                 "mlx-community/Qwen3.5-9B-Instruct-4bit"
             )
@@ -199,7 +199,7 @@ async def test_ollama_model_installed():
             {"name": "llama3:8b", "size": 4_000_000_000},
         ]
 
-    with patch("parley.summarize.ollama_admin.list_models", mock_list_models):
+    with patch("stenopad.summarize.ollama_admin.list_models", mock_list_models):
         await handle_model_installed(
             db=AsyncMock(), audit=AsyncMock(), request=request, send=mock_send, jobs=AsyncMock()
         )
@@ -232,7 +232,7 @@ async def test_ollama_model_not_installed():
             {"name": "qwen3.5:9b", "size": 5_000_000_000},
         ]
 
-    with patch("parley.summarize.ollama_admin.list_models", mock_list_models):
+    with patch("stenopad.summarize.ollama_admin.list_models", mock_list_models):
         await handle_model_installed(
             db=AsyncMock(), audit=AsyncMock(), request=request, send=mock_send, jobs=AsyncMock()
         )
@@ -291,7 +291,7 @@ async def test_model_id_resolved_from_settings(fake_hf_cache: Path):
     sys.modules["huggingface_hub"] = mock_hf_hub  # type: ignore[assignment]
     sys.modules["huggingface_hub.constants"] = mock_constants  # type: ignore[assignment]
 
-    with patch("parley.sidecar.handlers.get_settings") as mock_settings:
+    with patch("stenopad.sidecar.handlers.get_settings") as mock_settings:
         mock_settings.return_value.stt_model = "mlx-community/whisper-large-v3-turbo"
         try:
             await handle_model_installed(

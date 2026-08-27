@@ -7,8 +7,8 @@ from typing import Any
 import httpx
 import pytest
 
-from parley.summarize.backend import GenerateParams, SummarizerError, SummarizerModelMissing
-from parley.summarize.openai_compat import OpenAICompatBackend
+from stenopad.summarize.backend import GenerateParams, SummarizerError, SummarizerModelMissing
+from stenopad.summarize.openai_compat import OpenAICompatBackend
 
 
 def _sse(*chunks: str) -> bytes:

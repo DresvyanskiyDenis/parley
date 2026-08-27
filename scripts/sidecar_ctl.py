@@ -8,7 +8,7 @@ WebSocket, so a green run here means the whole backend is sound.
 
 <BIN> is normally the console script from this repo's venv:
 
-    scripts/sidecar_ctl.py .venv/bin/parley-sidecar test-all
+    scripts/sidecar_ctl.py .venv/bin/stenopad-sidecar test-all
 
 Usage:
     sidecar_ctl.py <BIN> ping
@@ -112,7 +112,7 @@ def spawn_sidecar(binary: Path) -> Iterator[tuple[socket_lib.socket, subprocess.
     if not binary.exists() or not os.access(binary, os.X_OK):
         raise SystemExit(f"binary missing or not executable: {binary}")
 
-    sock_path = f"/tmp/parley-ctl-{os.getpid()}-{uuid.uuid4().hex}.sock"
+    sock_path = f"/tmp/stenopad-ctl-{os.getpid()}-{uuid.uuid4().hex}.sock"
     Path(sock_path).unlink(missing_ok=True)
 
     proc = subprocess.Popen(

@@ -1,4 +1,4 @@
-# AGENTS.md — Parley Web
+# AGENTS.md — Stenopad Web
 
 Read this before touching anything. It is the shortest path from "cold context"
 to "safe to change code".
@@ -17,13 +17,13 @@ a browser tab. See `docs/PORT.md` for exactly what changed.
 
 | Path | What lives there |
 | --- | --- |
-| `src/parley/` | The engine. STT, diarisation, NER, summarisation, storage, export, templates. Ported verbatim — **do not** rename the package. |
-| `src/parley/sidecar/` | The JSON-lines protocol: `dispatcher.py` routes, `handlers.py` does the work, `server.py` is the stdio/socket entrypoint. |
-| `src/parley/models/messages.py` | The wire protocol. Pydantic discriminated unions: `IncomingMessage` (requests) and `OutgoingMessage` (responses/events). One source of truth for both transports. |
-| `src/parley/web/` | The FastAPI shell that replaced the Rust host. ~900 lines against 2,097 lines of Rust. |
+| `src/stenopad/` | The engine. STT, diarisation, NER, summarisation, storage, export, templates. Ported verbatim — **do not** rename the package. |
+| `src/stenopad/sidecar/` | The JSON-lines protocol: `dispatcher.py` routes, `handlers.py` does the work, `server.py` is the stdio/socket entrypoint. |
+| `src/stenopad/models/messages.py` | The wire protocol. Pydantic discriminated unions: `IncomingMessage` (requests) and `OutgoingMessage` (responses/events). One source of truth for both transports. |
+| `src/stenopad/web/` | The FastAPI shell that replaced the Rust host. ~900 lines against 2,097 lines of Rust. |
 | `web/src/` | React 18 + Zustand + TanStack Router + Tailwind v4 SPA. |
 | `web/src/lib/transport.ts` | The WebSocket client. Everything the UI sends or receives goes through here. |
-| `native/` | The Swift capture helper: sources plus a prebuilt `parley-audio-aarch64-apple-darwin`. |
+| `native/` | The Swift capture helper: sources plus a prebuilt `stenopad-audio-aarch64-apple-darwin`. |
 | `tests/` | `unit/`, `integration/`, `e2e/`, `fixtures/`. |
 | `scripts/sidecar_ctl.py` | Drives the sidecar headlessly — every "button" without a browser. |
 
@@ -33,9 +33,9 @@ a browser tab. See `docs/PORT.md` for exactly what changed.
 make install          # uv sync + pnpm install (no ML — boots, cannot transcribe)
 make install-ml       # add whisper, parakeet, pyannote, gliner (~5 GB of wheels)
 make web              # build the SPA, start the server, open the browser
-make dev              # Vite HMR; run `uv run parley-web --no-browser` alongside
+make dev              # Vite HMR; run `uv run stenopad-web --no-browser` alongside
 make llama            # vendor llama-server + dylibs into native/ (for `make app`)
-make app              # build dist/Parley.app — one-dir, code only, no weights
+make app              # build dist/Stenopad.app — one-dir, code only, no weights
 ```
 
 Weights are never bundled. A fresh install downloads them into the default
@@ -60,7 +60,7 @@ make test             # pytest unit+integration, vitest
    must call `get_settings()` per request.
 3. **`speakers` has a composite primary key** `(meeting_id, speaker_id)`.
    Speaker ids are only unique within a meeting.
-4. **Templates live in `src/parley/templates/defaults/*.md`.** The DB is a
+4. **Templates live in `src/stenopad/templates/defaults/*.md`.** The DB is a
    cache that `reconcile_builtins()` rebuilds. Editing DB rows is not editing
    templates.
 5. **The client never names a file.** `recording_start` takes a meeting id;
@@ -97,7 +97,7 @@ make test             # pytest unit+integration, vitest
   back for navigations and still 404s a missing asset — which is what you
   want, because a missing bundle answering 200 with HTML surfaces as a syntax
   error somewhere far away.
-- **`PARLEY_DATA_DIR` overrides the storage root.** Tests use it; so can
+- **`STENOPAD_DATA_DIR` overrides the storage root.** Tests use it; so can
   you, to avoid trampling a real library.
 - **ruff is pinned to the 0.15 line.** 0.16 widened the default rule set and
   the ported engine was written against 0.15. Bumping is a deliberate cleanup.

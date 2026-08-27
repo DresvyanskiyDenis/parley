@@ -2,7 +2,7 @@
 @import "./shell.css";
 @import "tailwindcss";
 
-/* Parley base layer. Structural only — component styles live in their own
+/* Stenopad base layer. Structural only — component styles live in their own
  * files. See docs/DESIGN.md for the rules these implement. */
 
 *,

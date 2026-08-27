@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Consolidated autonomous verifier for Parley Web. Runs the layered check
+# Consolidated autonomous verifier for Stenopad Web. Runs the layered check
 # stack an agent uses in a fix loop and prints one PASS/FAIL summary with log
 # paths.
 #

@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from parley.models.messages import Template
-from parley.storage.db import Database
-from parley.templates import TemplateManager
-from parley.templates.manager import _parse_frontmatter
+from stenopad.models.messages import Template
+from stenopad.storage.db import Database
+from stenopad.templates import TemplateManager
+from stenopad.templates.manager import _parse_frontmatter
 
 
 @pytest.fixture

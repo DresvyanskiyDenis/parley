@@ -103,7 +103,7 @@ export function Sidebar() {
 
   return (
     <aside className="rail">
-      <div className="rail__brand">Parley</div>
+      <div className="rail__brand">Stenopad</div>
 
       <nav className="rail__nav" aria-label="Primary">
         {NAV_ITEMS.map((item) => {

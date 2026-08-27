@@ -1,1 +1,1 @@
-"""Integration tests for Parley sidecar IPC layer."""
+"""Integration tests for Stenopad sidecar IPC layer."""
